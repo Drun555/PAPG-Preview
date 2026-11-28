@@ -638,7 +638,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 <div id="preview-app"></div><template id="doc-LUA_CLOCKFACES.md"><article class="documentation"><h1>PAPG</h1>
-<p>A PAPG watch face is a sandboxed Lua script that returns a table. Only <code>draw</code> is required.</p>
+<p>Clockface is a simple script written in Lua that returns an object with next fields:</p>
 <table>
 <thead>
 <tr>
@@ -761,36 +761,52 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 <h2>Inputs</h2>
-<p>Declare controls in the watch face’s <code>inputs</code> array. Each declaration needs a unique string <code>id</code>, a <code>type</code>, and a visible <code>label</code>. Add <code>isSetting = true</code> to put a control in the collapsed <strong>Settings</strong> section. Read its current value with <code>ctx.inputs[id]</code>. Changes and button presses call <code>on_input(ctx, id)</code>.</p>
+<p>Each entry in the watch face’s <code>inputs</code> array declares one control.</p>
 <table>
 <thead>
 <tr>
-<th>Input type</th>
-<th>Value in <code>ctx.inputs[id]</code></th>
-<th>Declaration and behavior</th>
+<th>Field</th>
+<th>Description</th>
+<th>Values</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>text</code></td>
-<td>String</td>
-<td>Accepts free-form text. Set <code>default</code> for the initial value, which otherwise starts as <code>&quot;&quot;</code>.</td>
+<td><code>id</code></td>
+<td>Required. Identifies the control in <code>ctx.inputs[id]</code> and in calls to <code>on_input(ctx, id)</code>.</td>
+<td>A string unique within the face, e.g. <code>&quot;player&quot;</code>.</td>
 </tr>
 <tr>
-<td><code>select</code></td>
-<td>String</td>
-<td>Supply a nonempty <code>options</code> array of strings. Set <code>default</code> to one of them or omit it to select the first option.</td>
+<td><code>type</code></td>
+<td>Required. Selects the kind of control.</td>
+<td><code>&quot;text&quot;</code>, <code>&quot;select&quot;</code>, <code>&quot;file&quot;</code>, <code>&quot;button&quot;</code></td>
 </tr>
 <tr>
-<td><code>file</code></td>
-<td>Image resource handle or <code>nil</code></td>
-<td>Starts as <code>nil</code>. Pass the selected image handle to <code>ctx.paint.image</code>.</td>
+<td><code>label</code></td>
+<td>Required. The text shown beside the control or on the button.</td>
+<td>A string, e.g. <code>&quot;Media player&quot;</code>.</td>
 </tr>
 <tr>
-<td><code>button</code></td>
-<td><code>nil</code></td>
-<td>A press delivers the button ID to <code>on_input</code>. Set <code>key</code> to add a keyboard shortcut.</td>
+<td><code>options</code></td>
+<td>Required for a select control. Lists the choices in display order.</td>
+<td>A nonempty array of strings, e.g. <code>{ &quot;Light&quot;, &quot;Dark&quot; }</code>.</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>Optional for text and select controls. Sets the initial value before the user saves a choice.</td>
+<td>Any string for text, or one of the declared options for select. If omitted, text starts as <code>&quot;&quot;</code> and select uses the first option.</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>Optional for buttons. Assigns a keyboard shortcut.</td>
+<td>A key name such as <code>&quot;F&quot;</code>, <code>&quot;Space&quot;</code>, or <code>&quot;ArrowLeft&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>isSetting</code></td>
+<td>Optional. Places the control in the collapsed <strong>Settings</strong> section when enabled.</td>
+<td><code>true</code> or <code>false</code> (default).</td>
 </tr>
 </tbody></table>
+<p>Read text and select values as strings through <code>ctx.inputs[id]</code>. A file input holds an image resource handle after selection and <code>nil</code> beforehand. A button press passes its ID to <code>on_input</code> and has no stored value.</p>
 <p>Buttons can declare an optional keyboard shortcut with <code>key</code>. Clicking <strong>Flip color</strong> or pressing <strong>F</strong> calls the same <code>on_input(ctx, &quot;flip&quot;)</code>. Use a printable character (letters match regardless of case), <code>Space</code>, <code>Enter</code>, <code>Escape</code>, an arrow key such as <code>ArrowLeft</code>, or <code>F1</code>–<code>F12</code>. Each shortcut must be unique within the face. Character shortcuts follow the active keyboard layout.</p>
 <h2>Drawing commands</h2>
 <pre><code class="language-lua">local paint = ctx.paint
