@@ -856,7 +856,29 @@ ctx.paint.text(&quot;12:45&quot;, ctx.width // 2, ctx.height // 2, style)
 <p>Set <code>scale</code> to a positive integer (default 1). Drawing defaults to white with a transparent background and a top-left anchor. With <code>anchor = &quot;center&quot;</code>, the engine subtracts half the measured width and height, rounded down, from the supplied coordinates.</p>
 <p>Measurement returns cell dimensions in pixels, including spaces. Each newline starts a new row. An empty line counts as one font height. Missing Unicode glyphs use the same font’s question mark. See the <a href="?view=documentation&amp;page=Fonts%2FREADME.md">font sources and licenses</a>.</p>
 <h2>External data</h2>
-<p><code>ctx.getData(provider, key, fallback, cacheSeconds)</code> reads data provided by a host. The optional fourth argument <code>cacheSeconds</code> sets the refresh interval in seconds (positive number, default 5). Right now <a href="?view=documentation&amp;page=HOME_ASSISTANT.md">Home Assistant provider</a> is the only supported one.</p>
+<p><code>ctx.getData(provider, key, fallback, cacheSeconds)</code> returns the latest cached value. PAPG fetches updates in the background. The refresh interval defaults to 5 seconds. Standalone Preview returns the fallback.</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Key</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;home_assistant&quot;</code></td>
+<td>Entity ID</td>
+<td>See the <a href="?view=documentation&amp;page=HOME_ASSISTANT.md">Home Assistant provider</a> for entity-specific values.</td>
+</tr>
+<tr>
+<td><code>&quot;url&quot;</code></td>
+<td>Absolute HTTP or HTTPS URL</td>
+<td>Text body of a successful GET response. HTML and JSON are returned as strings. An empty body returns <code>&quot;&quot;</code>.</td>
+</tr>
+</tbody></table>
+<pre><code class="language-lua">local status = ctx.getData(&quot;url&quot;, &quot;https://example.org/status.txt&quot;, &quot;Loading&quot;, 30)
+</code></pre>
+<p>PAPG returns the fallback while loading or if the request fails. URL requests have a six-second timeout and a 2 MiB body limit.</p>
 </article></template>
 <template id="doc-Fonts%2FREADME.md"><article class="documentation"><h1>Watch face bitmap fonts</h1>
 <p>Shared BDF sources for JavaScript and Rust engines. Each face includes printable ASCII and all 33 Russian letters in both cases, including Ё and ё. The files retain their upstream glyphs and metrics.</p>
