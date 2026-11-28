@@ -48,7 +48,7 @@ export function mountPreview(onExport, onCapture, onOpen) {
 }
 
 export function FaceControls({face, onInput}) {
-  return face.controls.map(def => {
+  const render = def => {
     const value = face.inputs.get(def.id);
     const submit = (value, file) => onInput(def,value,file).catch(error => face.fail(error));
     if (def.type === 'button') {
@@ -72,5 +72,9 @@ export function FaceControls({face, onInput}) {
         accept={def.type === 'file' ? 'image/*' : undefined}
         onChange={e => submit(e.target.value, e.target.files?.[0])} />
     </label>;
-  });
+  };
+  return <>{face.controls.filter(c => !c.isSetting).map(render)}
+    {face.controls.some(c => c.isSetting) && <details><summary>Settings</summary>
+      {face.controls.filter(c => c.isSetting).map(render)}
+    </details>}</>;
 }

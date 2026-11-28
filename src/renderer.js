@@ -43,6 +43,19 @@ export function attachImage(name,bitmap) {
   } finally { bitmap.close(); }
 }
 
+const inlineImage = Symbol('inline image');
+let lastBase64;
+async function drawBase64(encoded, display, x, y) {
+  if (encoded !== lastBase64) {
+    if (encoded.length > 8 * 1024 * 1024) throw Error('Image too large');
+    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes]));
+    attachImage(inlineImage, bitmap);
+    lastBase64 = encoded;
+  }
+  wasm.image(display, images.get(inlineImage), x, y);
+}
+
 export class Display {
   constructor(index) {
     this.index = index;
@@ -70,6 +83,7 @@ export class Display {
       };
     }
     commands.image = (name,x,y) => {
+      if (typeof name?.base64 === 'string') return drawBase64(name.base64, this.index, integer(x), integer(y));
       if (!images.has(name)) throw Error('Unknown image: ' + name);
       wasm.image(this.index,images.get(name),integer(x),integer(y));
     };

@@ -38,13 +38,17 @@ const notices = await Promise.all([
   '../Fonts/spleen/LICENSE', '../Fonts/misc-fixed/COPYING',
   'src/vendor/pixelact/LICENSE.md', 'node_modules/@fontsource/press-start-2p/LICENSE',
 ].map(path => readFile(path, 'utf8')));
-const documentation = marked.parse(await readFile('../LUA_CLOCKFACES.md','utf8'), {
+const luaDocs = await readFile('../LUA_CLOCKFACES.md','utf8');
+const providerDocs = await readFile('../HOME_ASSISTANT.md','utf8');
+const documentation = marked.parse(luaDocs, {
   walkTokens(token) {
-    if (['link','image'].includes(token.type) && !/^(?:[a-z][a-z0-9+.-]*:|[/#?])/i.test(token.href)) {
+    if (token.type === 'link' && token.href === 'HOME_ASSISTANT.md') {
+      token.href = '#home-assistant';
+    } else if (['link','image'].includes(token.type) && !/^(?:[a-z][a-z0-9+.-]*:|[/#?])/i.test(token.href)) {
       token.href = '../../' + token.href;
     }
   },
-});
+}) + '<section id="home-assistant">' + marked.parse(providerDocs) + '</section>';
 await mkdir('dist', { recursive: true });
 await writeFile('dist/index.html', template
   .replace('<!-- styles -->', () => '<style>' + styles.join('\n') + '</style>')

@@ -6,6 +6,7 @@ const L = lauxlib.luaL_newstate();
 lualib.luaL_openlibs(L);
 let started, painting, requested;
 const surfaces = [];
+let deferred;
 
 function fail(status) {
   if (status !== lua.LUA_OK) throw Error(lua.lua_tojsstring(L, -1) || 'Lua execution failed');
@@ -56,6 +57,11 @@ function registerPaint(display) {
   for (const [name,fn] of Object.entries(display.paintFunctions())) {
     bind((...args) => {
       if (!painting && name !== 'measure_text') throw Error('paint.' + name + ' requires draw(ctx)');
+      if (name === 'image' && typeof args[0]?.base64 === 'string') deferred ??= [];
+      if (deferred && name !== 'measure_text') {
+        deferred.push(() => fn(...args));
+        return;
+      }
       return fn(...args);
     });
     lua.lua_setfield(L,-2,bytes(name));
@@ -70,8 +76,9 @@ function configure() {
   });
   lua.lua_setglobal(L, bytes('request'));
 }
-onmessage = ({data}) => {
+onmessage = async ({data}) => {
   try {
+    deferred = null;
     requested = Infinity;
     if (data.op === 'load') {
       configure();
@@ -112,6 +119,7 @@ onmessage = ({data}) => {
     lua.lua_getglobal(L, bytes('dispatch'));
     push(data.op); push(ctx); push(data.id);
     fail(lua.lua_pcall(L, 3, 0, 0));
+    if (deferred) for (const paint of deferred) await paint();
     const bitmaps = painting ? surfaces.map(surface => surface.finish()) : [];
     painting = false;
     postMessage({bitmaps, requested}, bitmaps);
