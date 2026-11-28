@@ -1,0 +1,28 @@
+.documentation {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 64px) clamp(16px, 4vw, 44px);
+  font: 16px/1.65 system-ui, sans-serif;
+  color: #e5e5e5;
+  overflow-wrap: anywhere;
+}
+.documentation h1, .documentation h2 {
+  font: 650 1.5em/1.25 system-ui, sans-serif;
+  letter-spacing: -.02em;
+  margin: 1.6em 0 .5em;
+}
+.documentation h1 { margin-top: 0; font-size: 2em; }
+.documentation a { color: #a7cdfd; text-underline-offset: .15em; }
+.documentation pre, .documentation code { font-family: ui-monospace, monospace; }
+.documentation code { font-size: .9em; color: #efdcac; }
+.documentation pre {
+  overflow-x: auto;
+  padding: 1em;
+  background: #222;
+  border: 1px solid #404040;
+  border-radius: 4px;
+  line-height: 1.5;
+}
+.documentation table { width: 100%; border-collapse: collapse; font-size: .95em; }
+.documentation th, .documentation td { padding: .5em .75em; border: 1px solid #444; text-align: left; vertical-align: top; }
+.documentation th { background: #272727; }

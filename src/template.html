@@ -1,4 +1,13 @@
 <!doctype html>
 <html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAPG · Clockface Preview</title><!-- styles --></head>
 <body>
-<div id="preview-app"></div><!-- app --></body></html>
+<div id="preview-app"></div><template id="docs"><article class="documentation"><!-- documentation --></article></template>
+<script>
+if (new URLSearchParams(location.search).get('view') === 'documentation') {
+  document.title = 'PAPG · Documentation';
+  document.body.replaceChildren(document.getElementById('docs').content);
+} else {
+  <!-- app -->
+}
+</script>
+</body></html>

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { marked } from 'marked';
 import { build } from 'esbuild';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
@@ -22,7 +23,7 @@ const wasm = await readFile(resolve(targetDir,'wasm32-unknown-unknown/release/pa
 const worker = await bundle('src/worker.js', { WASM_BASE64: JSON.stringify(wasm.toString('base64')) });
 const app = await bundle('src/app.js', { WORKER_SOURCE: JSON.stringify(worker) });
 const styles = await Promise.all([
-  'node_modules/codemirror/lib/codemirror.css', 'src/style.css',
+  'node_modules/codemirror/lib/codemirror.css', 'src/style.css', 'src/docs.css',
 ].map(path => readFile(path, 'utf8')));
 const pixelCSS = execFileSync('node_modules/.bin/tailwindcss', ['-i', 'src/pixel.css', '--minify'], {encoding:'utf8'});
 const fontDir = 'node_modules/@fontsource/press-start-2p';
@@ -37,8 +38,16 @@ const notices = await Promise.all([
   '../Fonts/spleen/LICENSE', '../Fonts/misc-fixed/COPYING',
   'src/vendor/pixelact/LICENSE.md', 'node_modules/@fontsource/press-start-2p/LICENSE',
 ].map(path => readFile(path, 'utf8')));
+const documentation = marked.parse(await readFile('../LUA_CLOCKFACES.md','utf8'), {
+  walkTokens(token) {
+    if (['link','image'].includes(token.type) && !/^(?:[a-z][a-z0-9+.-]*:|[/#?])/i.test(token.href)) {
+      token.href = '../../' + token.href;
+    }
+  },
+});
 await mkdir('dist', { recursive: true });
 await writeFile('dist/index.html', template
   .replace('<!-- styles -->', () => '<style>' + styles.join('\n') + '</style>')
   .replace('</head>', () => '<!--\n' + notices.join('\n') + '\n-->\n</head>')
-  .replace('<!-- app -->', () => '<script>' + app.replace(/<\/script/gi, '<\\/script') + '</script>'));
+  .replace('<!-- documentation -->', () => documentation)
+  .replace('<!-- app -->', () => app.replace(/<\/script/gi, '<\\/script')));

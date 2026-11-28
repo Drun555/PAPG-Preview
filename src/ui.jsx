@@ -19,7 +19,7 @@ export function mountPreview(onExport, onCapture, onOpen) {
   flushSync(() => root.render(<main>
     <section className="source" aria-label="Lua editor">
       <div className="editor"><textarea id="code" aria-label="Lua source code" /></div>
-      <div className="footer"><a href="../../LUA_CLOCKFACES.md" target="_blank" rel="noopener"><BookOpen size={14} aria-hidden="true" />Documentation</a><span>Ctrl / ⌘ + Enter to run</span></div>
+      <div className="footer"><a href="?view=documentation" target="_blank" rel="noopener"><BookOpen size={14} aria-hidden="true" />Documentation</a><span>Ctrl / ⌘ + Enter to run</span></div>
     </section>
     <section className="preview" aria-label="Watch face preview">
       <div className="displays">
