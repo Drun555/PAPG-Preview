@@ -30,8 +30,8 @@ export function mountPreview(onExport, onCapture, onOpen) {
       <section className="inputs"><h3>Inputs</h3><div id="controls" /></section>
       <section className="inputs"><h3>Files</h3>
         <ul id="files" aria-label="Files"><li>clockface.lua</li></ul>
-        <Button id="export" onClick={onExport}><FileOutput aria-hidden="true" />Export</Button>
-        <Button id="open-face" onClick={() => document.getElementById('archive-file').click()}>
+        <Button id="export" variant="success" onClick={onExport}><FileOutput aria-hidden="true" />Export</Button>
+        <Button id="open-face" variant="warning" onClick={() => document.getElementById('archive-file').click()}>
           <FolderOpen aria-hidden="true" />Open existing clockface
         </Button>
         <input hidden id="archive-file" type="file" accept=".zip,application/zip" onChange={event => {
