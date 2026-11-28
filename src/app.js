@@ -326,7 +326,6 @@ class Face {
           display.drawImage(bitmap, Math.floor((screen.width-w)/2), Math.floor((screen.height-h)/2),w,h);
         });
         this.frames++;
-        $('status').textContent = 'Running';
       }
     } finally { bitmaps.forEach(bitmap => bitmap.close()); this.busy = false; }
     if (this.spec.fps == null) this.request(Date.now() + 1000 - Date.now()%1000);
@@ -378,7 +377,7 @@ class Face {
     this.arm();
   }
   resized() {
-    $('status').textContent = this.fits() ? (this.spec.fps === 0 ? 'Manual' : 'Running') : 'Canvas too small';
+    $('status').textContent = this.fits() ? (this.spec.fps === 0 ? 'Manual' : '') : 'Canvas too small';
     if (this.spec.fps == null) this.request();
     this.arm();
   }

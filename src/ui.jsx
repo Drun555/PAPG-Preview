@@ -19,13 +19,14 @@ export function mountPreview(onExport, onCapture, onOpen) {
   flushSync(() => root.render(<main>
     <section className="source" aria-label="Lua editor">
       <div className="editor"><textarea id="code" aria-label="Lua source code" /></div>
-      <div className="footer"><output id="status" role="status">Starting</output><span>Ctrl / ⌘ + Enter to run</span></div>
+      <div className="footer"><a href="../../LUA_CLOCKFACES.md" target="_blank" rel="noopener">Lua documentation</a><span>Ctrl / ⌘ + Enter to run</span></div>
     </section>
     <section className="preview" aria-label="Watch face preview">
       <div className="displays">
         <div className="stage"><canvas width="64" height="64" aria-label="Rendered watch face" /></div>
         <button type="button" id="capture" onClick={onCapture}>make a preview image <Check size={12} aria-hidden="true" /></button>
       </div>
+      <output id="status" role="status">Starting</output>
       <ScreenSize />
       <section className="inputs"><h3>Inputs</h3><div id="controls" /></section>
       <section className="inputs"><h3>Files</h3>
