@@ -1,0 +1,55 @@
+:root{color-scheme:dark;--bg:#161616;--panel:#1d1d1d;--edge:#3a3a3a;--muted:#b1b1b1;--accent:#dcdcdc;--ui-font:"Press Start 2P",monospace;font:13px/1.5 var(--ui-font);color:#efefef;background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}
+main {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(310px,30vw,480px);
+  align-items:start;
+  gap:12px;
+  padding:10px 12px;
+}
+.source {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  height:max(320px,calc(100dvh - 20px));
+}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.editor{flex:1;min-height:0}
+h1,h2{margin:0;font-weight:610;font-size:1.6rem;letter-spacing:-.04em}h3{margin:0;font-size:.94rem;font-weight:600}.editor,.stage,.dimensions,.inputs{border:1px solid var(--edge);border-radius:0}.editor{overflow:hidden;background:var(--panel)}.footer{font:10px/1.5 var(--ui-font);color:var(--muted)}.footer{padding:3px 1px 0}.CodeMirror{font:14px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;height:100%;background:#1c1c1c;color:#e9e9e9}.CodeMirror-gutters{background:#1c1c1c;border:0}.CodeMirror-lines{padding:5px 0}.CodeMirror-linenumber{color:#8f8f8f}.CodeMirror-cursor{border-color:white}.cm-s-default .cm-keyword{color:#c2adee}.cm-s-default .cm-string{color:#d2d2d2}.cm-s-default .cm-number,.cm-s-default .cm-atom{color:#efbd89}.cm-s-default .cm-builtin,.cm-s-default .cm-variable-2{color:#cbcbcb}.cm-s-default .cm-comment{color:#ababab}.CodeMirror-selected{background:#4d4d4d!important}
+output{color:var(--accent);font-size:.9rem}.stage{height:clamp(200px,34vh,340px);display:grid;place-items:center;overflow:hidden;background-color:#232323;background-image:radial-gradient(#3b3b3b 1px,transparent 1px);background-size:12px 12px;padding:8px}canvas{image-rendering:pixelated;background:black;box-shadow:0 6px 24px #0005}.dimensions,.inputs{background:var(--panel);padding:8px 10px;margin-top:6px}.dimensions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px 12px;
+}
+.dimensions h3{grid-column:1/-1}
+.dimensions label{display:grid;min-width:0;gap:2px;font-size:.85rem;color:var(--muted)}
+.dimensions input{min-width:0;width:calc(100% - 2 * var(--box-shadow-width));padding:4px;font-size:.85rem}
+#controls{margin-top:5px;display:grid;gap:6px}#controls label,#controls .field{display:grid;gap:2px;color:var(--muted)}#controls{grid-template-columns:minmax(0,1fr)}
+#controls .box-shadow-margin,#export{width:calc(100% - 2 * var(--box-shadow-width));min-width:0;justify-self:stretch}
+#controls .pixel__button{white-space:normal;overflow-wrap:anywhere;height:auto;min-height:2.5rem}
+#controls:empty::after{content:"No inputs declared";color:var(--muted);font-size:.9rem}#error{white-space:pre-wrap;overflow-wrap:anywhere;color:#ffb0a2}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:6px;padding:6px}.source{height:clamp(300px,55dvh,560px)}.stage{height:clamp(180px,30dvh,280px)}}
+
+:root{--ring:#6e6e6e;--success:var(--accent);--success-foreground:#2d2d2d}.pixel__button{border:0}h1,h2{font:1.15rem/1.5 "Press Start 2P",monospace}.pixel__input:focus-visible{outline:2px solid var(--accent)}
+
+#controls kbd{font:600 .85rem/1.2 var(--ui-font);border:1px solid currentColor;padding:1px 4px}
+
+#files{list-style:none;margin:4px 0 0;padding:0;font:.85rem/1.5 var(--ui-font)}
+#files li{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:4px;padding:3px 0;overflow-wrap:anywhere}
+#files li+li{border-top:1px solid var(--edge)}
+
+.displays{position:relative}
+#capture{
+  position:absolute;left:5px;bottom:5px;padding:2px 5px;
+  font:9px/1.3 var(--ui-font);color:#ccc;background:#202020;
+  border:1px solid #555;border-radius:2px;cursor:pointer;
+}
+#capture:hover,#capture:focus-visible{color:white;border-color:#aaa}
+
+#files li span{grid-column:2}
+#files li button{font:inherit;line-height:20px;color:var(--muted);background:none;border:0;padding:0;cursor:pointer}
+#files li button:hover{color:white}
+#capture svg{display:none;vertical-align:middle}
+#capture[data-saved] svg{display:inline-block}
+button,input,select,textarea,pre,code{font-family:var(--ui-font)}
+.CodeMirror pre.CodeMirror-line,.CodeMirror pre.CodeMirror-line-like,.CodeMirror textarea{font-family:inherit}
+input::file-selector-button{font-family:inherit}

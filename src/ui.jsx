@@ -1,0 +1,67 @@
+import { Check, FileOutput } from 'lucide-react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import { Button } from '@/components/ui/pixelact-ui/button';
+import { Input } from '@/components/ui/pixelact-ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/pixelact-ui/select';
+
+function ScreenSize() {
+  return <div className="dimensions"><h3>Canvas size</h3>
+    {['width', 'height'].map(axis => <label key={axis}>
+      {axis === 'width' ? 'Width' : 'Height'}
+      <Input id={axis} aria-label={'Canvas ' + axis} type="number" min="1" max="1024" defaultValue="64" />
+    </label>)}
+  </div>;
+}
+
+export function mountPreview(onExport, onCapture) {
+  const root = createRoot(document.getElementById('preview-app'));
+  flushSync(() => root.render(<main>
+    <section className="source" aria-label="Lua editor">
+      <div className="editor"><textarea id="code" aria-label="Lua source code" /></div>
+      <div className="footer"><output id="status" role="status">Starting</output><span>Ctrl / ⌘ + Enter to run</span></div>
+    </section>
+    <section className="preview" aria-label="Watch face preview">
+      <div className="displays">
+        <div className="stage"><canvas width="64" height="64" aria-label="Rendered watch face" /></div>
+        <button type="button" id="capture" onClick={onCapture}>make a preview image <Check size={12} aria-hidden="true" /></button>
+      </div>
+      <ScreenSize />
+      <section className="inputs"><h3>Inputs</h3><div id="controls" /></section>
+      <section className="inputs"><h3>Files</h3>
+        <ul id="files" aria-label="Files"><li>clockface.lua</li></ul>
+        <Button id="export" onClick={onExport}><FileOutput aria-hidden="true" />Export</Button>
+      </section>
+      <pre id="error" role="alert" hidden />
+    </section>
+  </main>));
+  return createRoot(document.getElementById('controls'));
+}
+
+export function FaceControls({face, onInput}) {
+  return face.controls.map(def => {
+    const value = face.inputs.get(def.id);
+    const submit = (value, file) => onInput(def,value,file).catch(error => face.fail(error));
+    if (def.type === 'button') {
+      const key = def.key === ' ' ? 'Space' : def.key;
+      return <Button key={def.id} aria-keyshortcuts={key} onClick={() => submit()}>
+        {def.label}{key && <kbd>{key}</kbd>}
+      </Button>;
+    }
+    if (def.type === 'select') {
+      const options = Object.values(def.options);
+      return <div className="field" key={def.id}><span>{def.label}</span>
+      <Select defaultValue={String(options.indexOf(value) + 1)} onValueChange={id => submit(options[Number(id) - 1])}>
+        <SelectTrigger aria-label={def.label}><SelectValue /></SelectTrigger>
+        <SelectContent>{options.map((v, i) =>
+          <SelectItem key={i} value={String(i + 1)}>{v}</SelectItem>)}</SelectContent>
+      </Select>
+    </div>;
+    }
+    return <label key={def.id}>{def.label}
+      <Input type={def.type} defaultValue={value && def.type === 'text' ? value : undefined}
+        accept={def.type === 'file' ? 'image/*' : undefined}
+        onChange={e => submit(e.target.value, e.target.files?.[0])} />
+    </label>;
+  });
+}

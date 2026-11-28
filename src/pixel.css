@@ -1,0 +1,16 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./vendor/pixelact/components/ui/pixelact-ui/styles/styles.css";
+@import "./vendor/pixelact/components/ui/pixelact-ui/button/button.css";
+@source "./vendor/pixelact/components";
+@source "./ui.jsx";
+@theme {
+  --color-background: #2e2e2e;
+  --color-foreground: #efefef;
+  --color-popover: #2e2e2e;
+  --color-popover-foreground: #efefef;
+  --color-ring: #a2a2a2;
+  --color-muted-foreground: #bfbfbf;
+  --color-accent: #505050;
+  --color-accent-foreground: white;
+}
