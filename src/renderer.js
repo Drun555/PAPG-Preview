@@ -45,7 +45,7 @@ export function attachImage(name,bitmap) {
 
 const inlineImage = Symbol('inline image');
 let lastBase64;
-async function drawBase64(encoded, display, x, y) {
+async function drawBase64(encoded, draw) {
   if (encoded !== lastBase64) {
     if (encoded.length > 8 * 1024 * 1024) throw Error('Image too large');
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
@@ -53,7 +53,7 @@ async function drawBase64(encoded, display, x, y) {
     attachImage(inlineImage, bitmap);
     lastBase64 = encoded;
   }
-  wasm.image(display, images.get(inlineImage), x, y);
+  draw(images.get(inlineImage));
 }
 
 export class Display {
@@ -82,10 +82,19 @@ export class Display {
         wasm[name](this.index,...args.map(integer),rgb);
       };
     }
-    commands.image = (name,x,y) => {
-      if (typeof name?.base64 === 'string') return drawBase64(name.base64, this.index, integer(x), integer(y));
+    commands.image = (name,x,y,width,height) => {
+      const left = integer(x), top = integer(y);
+      let draw;
+      if (width == null && height == null) {
+        draw = id => wasm.image(this.index,id,left,top);
+      } else {
+        const w = integer(width), h = integer(height);
+        if (w <= 0 || h <= 0) throw Error('Image size requires positive width and height');
+        draw = id => wasm.image_cover(this.index,id,left,top,w,h);
+      }
+      if (typeof name?.base64 === 'string') return drawBase64(name.base64, draw);
       if (!images.has(name)) throw Error('Unknown image: ' + name);
-      wasm.image(this.index,images.get(name),integer(x),integer(y));
+      draw(images.get(name));
     };
     commands.text = (text,x,y,options) => {
       options ??= {};

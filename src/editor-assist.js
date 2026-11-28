@@ -33,7 +33,7 @@ const fields = {
     clear:'clear(color)', pixel:'pixel(x, y, color)',line:'line(x1, y1, x2, y2, color)',
     rect:'rect(x, y, width, height, color)',fill_rect:'fill_rect(x, y, width, height, color)',
     circle:'circle(cx, cy, radius, color)',fill_circle:'fill_circle(cx, cy, radius, color)',
-    image:'image(resource, x, y)',text:'text(value, x, y, options)',
+    image:'image(resource, x, y [, width, height])',text:'text(value, x, y, options)',
     measure_text:'measure_text(value, options) — returns width and height.',
   },
 };
