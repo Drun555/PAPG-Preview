@@ -1,3 +1,4 @@
+import { setupEditorAssist } from './editor-assist.js';
 import { readClockface } from './import.js';
 import { downloadFace } from './export.js';
 import { openAssets, restoreAssets, saveAssets, replaceAssets, deleteAsset, makeFileDraggable, bindAssetDrop } from './assets.js';
@@ -134,6 +135,7 @@ function setScreens(count) {
 }
 
 const workerURL = URL.createObjectURL(new Blob([WORKER_SOURCE], {type:'text/javascript'}));
+setupEditorAssist(editor,workerURL);
 class Runtime {
   constructor() {
     this.worker = new Worker(workerURL);

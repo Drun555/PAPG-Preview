@@ -78,6 +78,14 @@ function configure() {
 }
 onmessage = async ({data}) => {
   try {
+    if (data.op === 'validate') {
+      const source = bytes(data.source);
+      const status = lauxlib.luaL_loadbufferx(L,source,source.length,bytes('@clockface.lua'),bytes('t'));
+      const error = status === lua.LUA_OK ? null : lua.lua_tojsstring(L,-1);
+      lua.lua_pop(L,1);
+      postMessage({revision:data.revision,error});
+      return;
+    }
     deferred = null;
     requested = Infinity;
     if (data.op === 'load') {

@@ -61,3 +61,10 @@ input::file-selector-button{font-family:inherit}
 .footer a{display:inline-flex;align-items:center;gap:5px;color:inherit;text-underline-offset:2px}
 .footer a:hover,.footer a:focus-visible{color:white}
 #status:empty{display:none}
+
+.lua-invalid{background:#552e30}
+#syntax-error:not(:empty){padding:4px 6px;color:#ffb4ac;font:13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.CodeMirror-hints{background:#222;border-color:#555;max-width:95vw;font:13px/1.45 ui-monospace,monospace}
+.CodeMirror-hint{color:#eee;padding:3px 7px;white-space:normal}
+.CodeMirror-hint small{display:block;color:#ccc}
+li.CodeMirror-hint-active{background:#444}

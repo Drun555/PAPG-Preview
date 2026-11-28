@@ -24,7 +24,7 @@ const wasm = await readFile(resolve(targetDir,'wasm32-unknown-unknown/release/pa
 const worker = await bundle('src/worker.js', { WASM_BASE64: JSON.stringify(wasm.toString('base64')) });
 const app = await bundle('src/app.js', { WORKER_SOURCE: JSON.stringify(worker) });
 const styles = await Promise.all([
-  'node_modules/codemirror/lib/codemirror.css', 'src/style.css', 'src/docs.css',
+  'node_modules/codemirror/lib/codemirror.css', 'node_modules/codemirror/addon/hint/show-hint.css', 'src/style.css', 'src/docs.css',
 ].map(path => readFile(path, 'utf8')));
 const pixelCSS = execFileSync('node_modules/.bin/tailwindcss', ['-i', 'src/pixel.css', '--minify'], {encoding:'utf8'});
 const fontDir = 'node_modules/@fontsource/press-start-2p';
