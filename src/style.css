@@ -54,4 +54,4 @@ button,input,select,textarea,pre,code{font-family:var(--ui-font)}
 .CodeMirror pre.CodeMirror-line,.CodeMirror pre.CodeMirror-line-like,.CodeMirror textarea{font-family:inherit}
 input::file-selector-button{font-family:inherit}
 
-#open-face{white-space:normal;height:auto;min-height:2.5rem}
+#open-face{margin-top:calc(var(--box-shadow-width) + 6px);white-space:normal;height:auto;min-height:2.5rem}
