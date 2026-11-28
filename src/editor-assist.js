@@ -22,7 +22,7 @@ const fields = {
   },
   ctx: {
     width:'Logical canvas width in pixels.',height:'Logical canvas height in pixels.',
-    paint:'Pixel drawing commands.',time:'Local time for this frame.',store:'Persistent instance data.',
+    paint:'Pixel drawing commands.',time:'Local calendar date, time and Unix timestamp for this frame.',store:'Persistent instance data.',
     inputs:'Current control values by ID.',elapsed_ms:'Milliseconds since initialization.',
     frame_count:'Number of completed frames.',getData:'getData(provider, key, fallback, cacheSeconds)',
   },

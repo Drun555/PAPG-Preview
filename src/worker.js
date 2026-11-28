@@ -118,7 +118,11 @@ onmessage = async ({data}) => {
     }
     const ctx = data.ctx;
     const now = new Date();
-    ctx.time = {hour:now.getHours(), min:now.getMinutes(), sec:now.getSeconds()};
+    ctx.time = {
+      hour:now.getHours(), min:now.getMinutes(), sec:now.getSeconds(),
+      year:now.getFullYear(), month:now.getMonth()+1, day:now.getDate(),
+      timestamp:Math.floor(now.getTime()/1000),
+    };
     ctx.elapsed_ms = Math.floor(performance.now() - started);
     painting = data.op === 'draw';
     if (painting) {
