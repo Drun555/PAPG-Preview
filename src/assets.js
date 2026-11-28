@@ -71,35 +71,40 @@ function luaPath(name) {
     .replace(/[\x00-\x1f\x7f]/g, c => '\\' + String(c.charCodeAt(0)).padStart(3,'0')) + '"';
 }
 
-export function bindAssetDrop(editor, files, ready, importFiles, reportError) {
+export function bindAssetDrop(editor, filesSection, files, ready, importFiles, reportError) {
   const wrapper = editor.getWrapperElement();
   let pending = Promise.resolve();
-  wrapper.addEventListener('dragover', event => {
+  function dragOver(event) {
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
     event.stopPropagation();
     event.dataTransfer.dropEffect = 'copy';
-  }, true);
-  wrapper.addEventListener('drop', event => {
+  }
+  function drop(event) {
     const dropped = Array.from(event.dataTransfer.files);
     if (!dropped.length) return;
     event.preventDefault();
     event.stopPropagation();
-    const pos = editor.coordsChar({left:event.clientX,top:event.clientY},'window');
-    const mark = editor.setBookmark(pos);
+    const mark = event.currentTarget === wrapper
+      ? editor.setBookmark(editor.coordsChar({left:event.clientX,top:event.clientY},'window'))
+      : null;
     pending = pending.then(async () => {
       await ready;
       const used = new Set(['clockface.lua', ...files.keys()]);
       const entries = dropped.map(file => [uniqueName(file.name,used),file]);
       await importFiles(entries);
-      const at = mark.find();
+      const at = mark?.find();
       if (at) {
         const refs = entries.map(([name]) => luaPath(name)).join(', ');
         editor.replaceRange(refs,at,at,'+drop');
         editor.setCursor(editor.posFromIndex(editor.indexFromPos(at)+refs.length));
         editor.focus();
       }
-    }).catch(error => reportError(error.message)).finally(() => mark.clear());
-  }, true);
+    }).catch(error => reportError(error.message)).finally(() => mark?.clear());
+  }
+  for (const target of [wrapper, filesSection]) {
+    target.addEventListener('dragover',dragOver,true);
+    target.addEventListener('drop',drop,true);
+  }
   return () => pending;
 }

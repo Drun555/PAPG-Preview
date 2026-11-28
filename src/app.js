@@ -99,7 +99,7 @@ const assetReady = (async () => {
     showError('Asset storage is unavailable. Dropped files will last for this session.');
   }
 })();
-const waitForDrops = bindAssetDrop(editor, assets, assetReady, async entries => {
+const waitForDrops = bindAssetDrop(editor, $('files-section'), assets, assetReady, async entries => {
   if (assetDB) await saveAssets(assetDB,entries);
   for (const [name,file] of entries) assets.set(name,file);
   renderFiles();

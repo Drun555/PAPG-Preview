@@ -29,7 +29,7 @@ export function mountPreview(onExport, onCapture, onOpen) {
       <output id="status" role="status">Starting</output>
       <ScreenSize />
       <section className="inputs"><h3>Inputs</h3><div id="controls" /></section>
-      <section className="inputs"><h3>Files</h3>
+      <section id="files-section" className="inputs"><h3>Files</h3>
         <ul id="files" aria-label="Files"><li>clockface.lua</li></ul>
         <Button id="export" variant="success" onClick={onExport}><FileOutput aria-hidden="true" />Export</Button>
         <Button id="open-face" variant="warning" onClick={() => document.getElementById('archive-file').click()}>
