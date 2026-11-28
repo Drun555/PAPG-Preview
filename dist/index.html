@@ -826,8 +826,35 @@ paint.image(resource, x, y)
 local width, height = ctx.paint.measure_text(&quot;12:45&quot;, style) -- 30 × 13
 ctx.paint.text(&quot;12:45&quot;, ctx.width // 2, ctx.height // 2, style)
 </code></pre>
-<p>Both calls accept an optional options table. Choose <code>fixed-5x7</code> (default), <code>fixed-bold-6x13</code>, or <code>spleen-8x16</code>. Set <code>scale</code> to a positive integer (default 1). Drawing defaults to white with a transparent background and a top-left anchor. With <code>anchor = &quot;center&quot;</code>, the engine subtracts half the measured width and height, rounded down, from the supplied coordinates.</p>
-<p>Measurement returns cell dimensions in pixels, including spaces. Each newline starts a new row. An empty line counts as one font height. Missing Unicode glyphs use the same font’s question mark. See the <a href="?view=documentation&amp;page=Fonts%2FREADME.md">font specimens</a>.</p>
+<p>Use the same <code>font</code> and <code>scale</code> for measuring and drawing. At <code>scale = 1</code>, each character occupies one cell.</p>
+<table>
+<thead>
+<tr>
+<th>Lua <code>font</code> value</th>
+<th>Cell size</th>
+<th align="right">Characters per 64 px line</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>fixed-5x7</code> (default)</td>
+<td>5 × 7 px</td>
+<td align="right">12</td>
+</tr>
+<tr>
+<td><code>fixed-bold-6x13</code></td>
+<td>6 × 13 px</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td><code>spleen-8x16</code></td>
+<td>8 × 16 px</td>
+<td align="right">8</td>
+</tr>
+</tbody></table>
+<p>The samples follow the table order from top to bottom. Each pixel is enlarged 3× to show the letter shapes.</p>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAClCAAAAAD91zIGAAAFIElEQVR4nO2bUW7jMBBDeZTc/265Q/8CVSONRjYd2gHfVz2VqScxwGKBBi/zE0AtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4II7e73f7c/uYLH43LHdt34obxR/yqHbfM+8+GsSRi3wiiCMX+UTQPecX2p15uLhCfvtxnkd179Z9fqC/D+ieXeRDQffsIh8K4igeb1hkvLj6PzaXFlk36Va2mz6uY8SRiyxufSsQRy6yuPWtQBx1Z5gdaXZlx24/PtbLSKKK77aT+sfxViCOXKSLzNYP17hIFoij9hixpFltx27QRbJAHLlIFzl4ZYiLpIPuuT1J84/g4L8fn0n3bmXXYf1XfCaW73bnjTlPAd2zi3SRLlIJ1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AJPIv9bbS1QCzwJF/kjPKzITjF+A2TG8EsjW18IidcUv55x4Cqjz5mc3be+A+LIRW4Z3gTEkYvcMrwJ6J6TQy6PMbzuOjF/NtndpZK8a3s30D27yIeC7tlFPhS0D/khuxvszn/sime737PImdsdQPvgIncNd894HWgfXOSu4e4ZrwNxNFNMDj+84t3TbhW5Fc4tspu8/n/Ea2flgzhykZWcz+TlIof5LvIYiKPhwfLTxvN0P1dUvl/kmZzZwSs5V4A4cpGVnNnBKzlXgDhykZWc2cErOVeAOBrq5i0mnZ2/7uGEUuQxw1xMBeLIReY5LnKBizwD4qhzWtbzDiRpCU8pcjh0kevM4cRFdiCOXGQlpxvevcgt9e6Wk4QhW0XSk3dzPpPX/4NXcq4AceQiKzmfyctFLvd1kXXQPrwLtCu7rPy+lgzzu5w7FBkvxEUuXo85LnIG2gcXWcl5QJHmuUAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1g/jH8U+wKuMrIHMJF/ggu8kdwkT+Ci/wRyEXGlPhdsorNcL4VVcmP35HrwpP1B/aNW7Dyz4Dh1EUm+7pIF3khiKN4xbuieZH1nDy/vcT8Qrn7Xpf/Gn1Wii8iyVoeILdZzl3kbAsX6SJHQflmS5v85zPE01aKPK/x5Q/KFhhmuchk31n+bNnh/C0wzHKRyb6z/Nmyw/lbIGYtE+Nvk5NcV2S0/dUiZ+dtQXxnqeIih/mzZYfzhxvNliG+s1RxkcP82bLD+cONZsuwlTj71VaRLaujjdm90MpFnN/3/NGW156E41hiPnSRLrKEi4wLsJVYVJwVeSxt+eJNipwt282ftZV/RFAx3lV0kS6yhIuMoGK86/ceUdylnh8fK/P8Orj7nswf/tZFush9Pxd53yKvkHOReX78VSKPYqKLPLDvyfz4KxfpIguPFYNiTpEzRX5z35P5w41my7BlPNvPRbpIFznNH240W4bhOy3D4bEiY9TuUZPMJP8pRUb/Lt9FukgXWdj3jkWahwK1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDh8Ac8IMA97LWAbQAAAABJRU5ErkJggg==" alt="12:45, MON, ПН and Ёж in fixed-5x7, fixed-bold-6x13 and spleen-8x16"></p>
+<p>Set <code>scale</code> to a positive integer (default 1). Drawing defaults to white with a transparent background and a top-left anchor. With <code>anchor = &quot;center&quot;</code>, the engine subtracts half the measured width and height, rounded down, from the supplied coordinates.</p>
+<p>Measurement returns cell dimensions in pixels, including spaces. Each newline starts a new row. An empty line counts as one font height. Missing Unicode glyphs use the same font’s question mark. See the <a href="?view=documentation&amp;page=Fonts%2FREADME.md">font sources and licenses</a>.</p>
 <h2>External data</h2>
 <p><code>ctx.getData(provider, key, fallback, cacheSeconds)</code> reads data provided by a host. The optional fourth argument <code>cacheSeconds</code> sets the refresh interval in seconds (positive number, default 5). Right now <a href="?view=documentation&amp;page=HOME_ASSISTANT.md">Home Assistant provider</a> is the only supported one.</p>
 </article></template>
