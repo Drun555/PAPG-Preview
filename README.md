@@ -14,13 +14,13 @@ Select **Export** to download the current Lua source and all listed assets in a 
 
 ## Build
 
-Run these commands from this directory with Node.js and npm installed.
+Keep `Engine/`, `Fonts/`, and `Preview/` next to each other. The build uses Node.js, npm, and Rust with the `wasm32-unknown-unknown` target. For rustup installations, run `rustup target add wasm32-unknown-unknown` once. Distribution-packaged Rust may also require LLVM’s LLD linker on PATH.
 
 ```sh
 npm ci
 npm run build
 ```
 
-The build writes a standalone `dist/index.html`. See the [Lua API](../LUA_CLOCKFACES.md) and [engine contract](../ENGINE.md).
+The build compiles the [shared Rust renderer](../Engine/README.md) to WebAssembly, embeds it in the Lua worker, and writes a standalone `dist/index.html`. See the [Lua API](../LUA_CLOCKFACES.md) and [engine contract](../ENGINE.md).
 
 The interface uses React and [Pixelact UI](https://www.pixelactui.com/). The Button, Input, and Select sources are vendored under `src/vendor/pixelact`. The build embeds their Tailwind styles and the Press Start 2P font in the HTML.

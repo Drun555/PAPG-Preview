@@ -403,8 +403,12 @@ function renderControls(face) {
   controlsRoot.render(createElement(FaceControls,{face,onInput}));
 }
 let loading = false;
+let rerunRequested = false;
 async function run() {
-  if (loading) return;
+  if (loading) {
+    rerunRequested = true;
+    return;
+  }
   loading = true;
   try {
     if (active) await active.close().catch(e => showError(e.message));
@@ -416,7 +420,13 @@ async function run() {
     active = new Face();
     await active.load(editor.getValue());
   } catch (error) { if (active) active.fail(error); else showError(error.message); }
-  finally { loading = false; }
+  finally {
+    loading = false;
+    if (rerunRequested) {
+      rerunRequested = false;
+      await run();
+    }
+  }
 }
 for (const axis of ['width','height']) {
   $(axis).onchange = () => {

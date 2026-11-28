@@ -1,12 +1,11 @@
-import { drawText, measureText } from './text.js';
+import { Display, attachImage } from './renderer.js';
 import { lua, lauxlib, lualib, to_luastring as bytes, to_jsstring as string } from 'fengari';
-import runtime from './runtime.lua';
+import runtime from '../../Engine/src/runtime.lua';
 
 const L = lauxlib.luaL_newstate();
 lualib.luaL_openlibs(L);
 let started, painting, requested;
 const surfaces = [];
-const resources = new Map();
 
 function fail(status) {
   if (status !== lua.LUA_OK) throw Error(lua.lua_tojsstring(L, -1) || 'Lua execution failed');
@@ -52,67 +51,15 @@ function bind(fn) {
     }
   });
 }
-function registerPaint(pen) {
-  function line(x, y, endX, endY) {
-    const dx = Math.abs(endX - x), dy = -Math.abs(endY - y);
-    const sx = x < endX ? 1 : -1, sy = y < endY ? 1 : -1;
-    let error = dx + dy;
-    for (;;) {
-      pen.fillRect(x, y, 1, 1);
-      if (x === endX && y === endY) break;
-      const twice = 2 * error;
-      if (twice >= dy) { error += dy; x += sx; }
-      if (twice <= dx) { error += dx; y += sy; }
-    }
-  }
-  function circle(cx, cy, r, filled) {
-    for (let y = Math.max(-r, -cy); y <= Math.min(r, pen.canvas.height - 1 - cy); y++) {
-      const span = Math.floor(Math.sqrt(r*r - y*y));
-      const inner = Math.abs(y) < r ? Math.floor(Math.sqrt((r-1)*(r-1) - y*y)) : -1;
-      if (filled || inner < 0) pen.fillRect(cx-span, cy+y, 2*span+1, 1);
-      else {
-        pen.fillRect(cx-span, cy+y, span-inner, 1);
-        pen.fillRect(cx+inner+1, cy+y, span-inner, 1);
-      }
-    }
-  }
-  const primitives = {
-    clear: () => pen.fillRect(0, 0, pen.canvas.width, pen.canvas.height),
-    pixel: (x,y) => pen.fillRect(x,y,1,1), line,
-    fill_rect: (x,y,w,h) => pen.fillRect(x,y,w,h),
-    rect: (x,y,w,h) => {
-      if (w <= 0 || h <= 0) return;
-      pen.fillRect(x,y,w,1); pen.fillRect(x,y+h-1,w,1);
-      pen.fillRect(x,y,1,h); pen.fillRect(x+w-1,y,1,h);
-    },
-    circle: (x,y,r) => circle(x,y,r,false), fill_circle: (x,y,r) => circle(x,y,r,true),
-  };
-
+function registerPaint(display) {
   lua.lua_newtable(L);
-  for (const [name, draw] of Object.entries(primitives)) {
+  for (const [name,fn] of Object.entries(display.paintFunctions())) {
     bind((...args) => {
-      const color = args.pop();
-      if (!painting || args.length !== draw.length || !args.every(Number.isSafeInteger) || !/^#[\da-f]{6}$/i.test(color)) {
-        throw Error('Invalid paint.' + name + ' call');
-      }
-      pen.fillStyle = color;
-      draw(...args);
+      if (!painting && name !== 'measure_text') throw Error('paint.' + name + ' requires draw(ctx)');
+      return fn(...args);
     });
-    lua.lua_setfield(L, -2, bytes(name));
+    lua.lua_setfield(L,-2,bytes(name));
   }
-  bind((id, x, y) => {
-    if (!painting) throw Error('paint.image requires draw(ctx)');
-    if (!resources.has(id)) throw Error('Unknown image: ' + id);
-    pen.drawImage(resources.get(id), x, y);
-  });
-  lua.lua_setfield(L, -2, bytes('image'));
-  bind((text,x,y,options) => {
-    if (!painting) throw Error('paint.text requires draw(ctx)');
-    drawText(pen,text,x,y,options ?? {});
-  });
-  lua.lua_setfield(L, -2, bytes('text'));
-  bind((text,options) => measureText(text,options ?? {}));
-  lua.lua_setfield(L, -2, bytes('measure_text'));
 }
 function configure() {
   bind((key, value) => postMessage({event:'store', key, value}));
@@ -137,9 +84,9 @@ onmessage = ({data}) => {
       if (spec.displays > 16) throw Error('Preview supports up to 16 displays');
       lua.lua_newtable(L);
       for (let i = 0; i < spec.displays; i++) {
-        const surface = new OffscreenCanvas(1, 1);
+        const surface = new Display(i);
         surfaces.push(surface);
-        registerPaint(surface.getContext('2d', {alpha:false}));
+        registerPaint(surface);
         lua.lua_rawseti(L, -2, i + 1);
       }
       lua.lua_setglobal(L, bytes('paints'));
@@ -148,8 +95,7 @@ onmessage = ({data}) => {
       return;
     }
     if (data.asset) {
-      resources.get(data.asset.id)?.close();
-      resources.set(data.asset.id, data.asset.bitmap);
+      attachImage(data.asset.id,data.asset.bitmap);
     }
     if (data.op === 'attach') {
       postMessage({});
@@ -161,15 +107,12 @@ onmessage = ({data}) => {
     ctx.elapsed_ms = Math.floor(performance.now() - started);
     painting = data.op === 'draw';
     if (painting) {
-      for (const surface of surfaces) {
-        if (surface.width !== ctx.width) surface.width = ctx.width;
-        if (surface.height !== ctx.height) surface.height = ctx.height;
-      }
+      for (const surface of surfaces) surface.begin(ctx.width,ctx.height);
     }
     lua.lua_getglobal(L, bytes('dispatch'));
     push(data.op); push(ctx); push(data.id);
     fail(lua.lua_pcall(L, 3, 0, 0));
-    const bitmaps = painting ? surfaces.map(surface => surface.transferToImageBitmap()) : [];
+    const bitmaps = painting ? surfaces.map(surface => surface.finish()) : [];
     painting = false;
     postMessage({bitmaps, requested}, bitmaps);
   } catch (error) {

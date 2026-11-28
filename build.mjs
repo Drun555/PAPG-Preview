@@ -1,4 +1,3 @@
-import { packFont } from './bitmap-fonts.mjs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
@@ -15,14 +14,12 @@ const bundle = async (entry, define = {}) => {
   return result.outputFiles[0].text;
 };
 
-const faces = {
-  'fixed-5x7': '../Fonts/misc-fixed/5x7.bdf',
-  'fixed-bold-6x13': '../Fonts/misc-fixed/6x13B.bdf',
-  'spleen-8x16': '../Fonts/spleen/spleen-8x16.bdf',
-};
-const fonts = {};
-for (const [id,path] of Object.entries(faces)) fonts[id] = await packFont(path);
-const worker = await bundle('src/worker.js', { BITMAP_FONTS: JSON.stringify(fonts) });
+const targetDir = resolve('../Engine/target');
+execFileSync('cargo', ['build','--locked','--release','--target','wasm32-unknown-unknown','--target-dir',targetDir], {
+  cwd:resolve('../Engine'), stdio:'inherit',
+});
+const wasm = await readFile(resolve(targetDir,'wasm32-unknown-unknown/release/papg_engine.wasm'));
+const worker = await bundle('src/worker.js', { WASM_BASE64: JSON.stringify(wasm.toString('base64')) });
 const app = await bundle('src/app.js', { WORKER_SOURCE: JSON.stringify(worker) });
 const styles = await Promise.all([
   'node_modules/codemirror/lib/codemirror.css', 'src/style.css',
