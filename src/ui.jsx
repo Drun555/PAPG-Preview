@@ -23,15 +23,20 @@ export function mountPreview(onExport, onCapture, onOpen) {
       <div className="footer"><a href="?view=documentation" target="_blank" rel="noopener"><BookOpen size={14} aria-hidden="true" />Documentation</a><span>Ctrl / ⌘ + Enter to run</span></div>
     </section>
     <section className="preview" aria-label="Watch face preview">
-      <div className="displays">
-        <div className="stage"><canvas width="64" height="64" aria-label="Rendered watch face" /></div>
-        <button type="button" id="capture" onClick={onCapture}>make a preview image <Check size={12} aria-hidden="true" /></button>
+      <div className="preview-content">
+        <div className="displays">
+          <div className="stage"><canvas width="64" height="64" aria-label="Rendered watch face" /></div>
+          <button type="button" id="capture" onClick={onCapture}>make a preview image <Check size={12} aria-hidden="true" /></button>
+        </div>
+        <output id="status" role="status">Starting</output>
+        <ScreenSize />
+        <section className="inputs"><h3>Inputs</h3><div id="controls" /></section>
+        <section id="files-section" className="inputs"><h3>Files</h3>
+          <ul id="files" aria-label="Files"><li>clockface.lua</li></ul>
+        </section>
+        <pre id="error" role="alert" hidden />
       </div>
-      <output id="status" role="status">Starting</output>
-      <ScreenSize />
-      <section className="inputs"><h3>Inputs</h3><div id="controls" /></section>
-      <section id="files-section" className="inputs"><h3>Files</h3>
-        <ul id="files" aria-label="Files"><li>clockface.lua</li></ul>
+      <div className="preview-actions">
         <Button id="export" variant="success" onClick={onExport}><FileOutput aria-hidden="true" />Export</Button>
         <Button id="open-face" variant="warning" onClick={() => document.getElementById('archive-file').click()}>
           <FolderOpen aria-hidden="true" />Open existing clockface
@@ -41,8 +46,7 @@ export function mountPreview(onExport, onCapture, onOpen) {
           event.target.value = '';
           if (file) onOpen(file);
         }} />
-      </section>
-      <pre id="error" role="alert" hidden />
+      </div>
     </section>
   </main>));
   return createRoot(document.getElementById('controls'));
