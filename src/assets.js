@@ -36,6 +36,17 @@ export function saveAssets(db, entries, replace = false) {
   });
 }
 
+export function replaceAssets(db, files) {
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction('files','readwrite');
+    const store = tx.objectStore('files');
+    store.clear();
+    for (const [name,file] of files) store.add(file,name);
+    tx.oncomplete = resolve;
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
 export function deleteAsset(db, name) {
   return new Promise((resolve,reject) => {
     const tx = db.transaction('files','readwrite');

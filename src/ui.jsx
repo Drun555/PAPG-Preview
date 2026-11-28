@@ -1,4 +1,4 @@
-import { Check, FileOutput } from 'lucide-react';
+import { Check, FileOutput, FolderOpen } from 'lucide-react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/pixelact-ui/button';
@@ -14,7 +14,7 @@ function ScreenSize() {
   </div>;
 }
 
-export function mountPreview(onExport, onCapture) {
+export function mountPreview(onExport, onCapture, onOpen) {
   const root = createRoot(document.getElementById('preview-app'));
   flushSync(() => root.render(<main>
     <section className="source" aria-label="Lua editor">
@@ -31,6 +31,14 @@ export function mountPreview(onExport, onCapture) {
       <section className="inputs"><h3>Files</h3>
         <ul id="files" aria-label="Files"><li>clockface.lua</li></ul>
         <Button id="export" onClick={onExport}><FileOutput aria-hidden="true" />Export</Button>
+        <Button id="open-face" onClick={() => document.getElementById('archive-file').click()}>
+          <FolderOpen aria-hidden="true" />Open existing clockface
+        </Button>
+        <input hidden id="archive-file" type="file" accept=".zip,application/zip" onChange={event => {
+          const file = event.target.files[0];
+          event.target.value = '';
+          if (file) onOpen(file);
+        }} />
       </section>
       <pre id="error" role="alert" hidden />
     </section>

@@ -1,5 +1,6 @@
+import { readClockface } from './import.js';
 import { downloadFace } from './export.js';
-import { openAssets, restoreAssets, saveAssets, deleteAsset, bindAssetDrop } from './assets.js';
+import { openAssets, restoreAssets, saveAssets, replaceAssets, deleteAsset, bindAssetDrop } from './assets.js';
 import CodeMirror from 'codemirror';
 import 'codemirror/mode/lua/lua.js';
 import example from './example.lua';
@@ -7,7 +8,7 @@ import example from './example.lua';
 import { createElement } from 'react';
 import { FaceControls, mountPreview } from './ui.jsx';
 
-const controlsRoot = mountPreview(exportFace, capturePreview);
+const controlsRoot = mountPreview(exportFace, capturePreview, openFace);
 const $ = id => document.getElementById(id);
 const canvas = document.querySelector('canvas');
 const screens = [canvas];
@@ -229,6 +230,30 @@ async function exportFace(event) {
   } finally { button.disabled = false; }
 }
 
+let resetInstance = false;
+async function openFace(file) {
+  const main = document.querySelector('main');
+  if (main.inert) return;
+  main.inert = true;
+  try {
+    const imported = await readClockface(file);
+    await assetReady;
+    await waitForDrops();
+    await pendingCapture;
+    await Promise.all(pendingDeletes);
+    if (assetDB) await replaceAssets(assetDB,imported.files);
+    assets.clear();
+    for (const [name,asset] of imported.files) assets.set(name,asset);
+    editor.setValue(imported.source);
+    editor.clearHistory();
+    renderFiles();
+    resetInstance = true;
+    await run();
+  } catch (error) {
+    showError('Open failed: ' + error.message);
+  } finally { main.inert = false; }
+}
+
 const namedKeys = new Set(['Space', 'Enter', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 function shortcutId(key) {
   if (key === ' ') return 'Space';
@@ -412,6 +437,14 @@ async function run() {
   loading = true;
   try {
     if (active) await active.close().catch(e => showError(e.message));
+    if (resetInstance) {
+      saved.clear();
+      settings.clear();
+      state.source = editor.getValue();
+      state.orbitTimeRemoved = true;
+      save();
+      resetInstance = false;
+    }
     showError('');
     $('status').textContent = 'Starting';
     controlsRoot.render(null);

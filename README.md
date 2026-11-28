@@ -12,6 +12,8 @@ Click **make a preview image** to save the displayed pixels at native resolution
 
 Select **Export** to download the current Lua source and all listed assets in a ZIP named after `meta.title`. Preview asks for confirmation if `preview.png` or `meta.title` is missing. If the draft has no readable title, the filename is `clockface.zip`.
 
+Use **Open existing clockface** below Export to open a ZIP containing `clockface.lua` at its root. Preview replaces the current draft and assets, resets the instance settings and store, and runs the imported script.
+
 ## Build
 
 Keep `Engine/`, `Fonts/`, and `Preview/` next to each other. The build uses Node.js, npm, and Rust with the `wasm32-unknown-unknown` target. For rustup installations, run `rustup target add wasm32-unknown-unknown` once. Distribution-packaged Rust may also require LLVM’s LLD linker on PATH.
