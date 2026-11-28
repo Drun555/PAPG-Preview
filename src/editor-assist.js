@@ -2,7 +2,7 @@ import 'codemirror/addon/hint/show-hint.js';
 
 const fields = {
   face: {
-    meta:'Watch face metadata.', draw:'function(ctx, ...) — render a frame on each display.',
+    meta:'Watch face metadata.', draw:'function(ctx, ...) — render a frame.',
     inputs:'Array of control declarations.', canvas:'Fixed logical width and height.',
     targetFPS:'Target frames per second. Set to 0 for manual redraws.',
     init:'function(ctx) — called once on load.', on_input:'function(ctx, id) — handle a control event.',
