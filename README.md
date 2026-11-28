@@ -1,5 +1,7 @@
 # Clockface Preview
 
+[Open Clockface Preview](https://drun555.github.io/PAPG-Preview/)
+
 Open [dist/index.html](dist/index.html) in a modern browser. The editor, Lua runtime, and example are bundled in the file. Edit the script and press Ctrl+Enter or ⌘+Enter to run it.
 
 For `meta.displays = N`, Preview shows N screens in argument order (top to bottom, up to 16). The size controls apply to all screens.
