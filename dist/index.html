@@ -829,7 +829,7 @@ ctx.paint.text(&quot;12:45&quot;, ctx.width // 2, ctx.height // 2, style)
 <p>Both calls accept an optional options table. Choose <code>fixed-5x7</code> (default), <code>fixed-bold-6x13</code>, or <code>spleen-8x16</code>. Set <code>scale</code> to a positive integer (default 1). Drawing defaults to white with a transparent background and a top-left anchor. With <code>anchor = &quot;center&quot;</code>, the engine subtracts half the measured width and height, rounded down, from the supplied coordinates.</p>
 <p>Measurement returns cell dimensions in pixels, including spaces. Each newline starts a new row. An empty line counts as one font height. Missing Unicode glyphs use the same font’s question mark. See the <a href="?view=documentation&amp;page=Fonts%2FREADME.md">font specimens</a>.</p>
 <h2>External data</h2>
-<p><code>ctx.getData(provider, key, fallback)</code> reads a host snapshot. Standalone Preview returns the supplied fallback (<code>nil</code> by default). See the <a href="?view=documentation&amp;page=HOME_ASSISTANT.md">Home Assistant provider</a>.</p>
+<p><code>ctx.getData(provider, key, fallback, cacheSeconds)</code> reads data provided by a host. The optional fourth argument <code>cacheSeconds</code> sets the refresh interval in seconds (positive number, default 5). Right now <a href="?view=documentation&amp;page=HOME_ASSISTANT.md">Home Assistant provider</a> is the only supported one.</p>
 </article></template>
 <template id="doc-Fonts%2FREADME.md"><article class="documentation"><h1>Watch face bitmap fonts</h1>
 <p>Shared BDF sources for JavaScript and Rust engines. Each face includes printable ASCII and all 33 Russian letters in both cases, including Ё and ё. The files retain their upstream glyphs and metrics.</p>
@@ -866,7 +866,7 @@ ctx.paint.text(&quot;12:45&quot;, ctx.width // 2, ctx.height // 2, style)
 </article></template>
 <template id="doc-HOME_ASSISTANT.md"><article class="documentation"><h1>Home Assistant data in Lua watch faces</h1>
 <p>Open <strong>Settings</strong> at the top of the PAPG sidebar and save your Home Assistant URL and long-lived access token. The account needs read access to the selected entities and permission to run <code>todo.get_items</code> for shopping lists. Keep the token on the server. The Lua script can request entities readable by that account.</p>
-<p><code>ctx.getData(&quot;home_assistant&quot;, entity_id, fallback)</code> immediately returns the latest snapshot. The fallback defaults to nil and applies while loading, on connection or authentication failures, for missing entities, and for unknown or unavailable states. An empty list is a successful result. Standalone Preview always returns the fallback.</p>
+<p><code>ctx.getData(&quot;home_assistant&quot;, entity_id, fallback, cacheSeconds)</code> immediately returns the latest snapshot. The fallback defaults to nil and applies while loading, on connection or authentication failures, for missing entities, and for unknown or unavailable states. An empty list is a successful result. Standalone Preview always returns the fallback.</p>
 <table>
 <thead>
 <tr>
@@ -887,13 +887,13 @@ ctx.paint.text(&quot;12:45&quot;, ctx.width // 2, ctx.height // 2, style)
 <td>State string, for example <code>&quot;22.4&quot;</code> or <code>&quot;on&quot;</code>. Use <code>tonumber</code> for arithmetic.</td>
 </tr>
 </tbody></table>
-<p>PAPG shares a background REST poll across displays using the same entity. The worker waits five seconds between polls. Position while playing includes elapsed time since the player reported its position. Artwork arrives separately and uses the dimensions supplied by the provider. Changes schedule a draw even in manual mode. A manual face must call getData in init or request its first draw to start the lookup.</p>
+<p>PAPG shares a background REST poll across displays using the same entity. After each poll, the worker waits for the shortest interval requested by an active watch face. The optional fourth argument <code>cacheSeconds</code> accepts positive, finite seconds, including fractions, and defaults to 5. Position while playing includes elapsed time since the player reported its position. Artwork arrives separately and uses the dimensions supplied by the provider. Changes schedule a draw even in manual mode. A manual face must call getData in init or request its first draw to start the lookup.</p>
 <pre><code class="language-lua">return {
   inputs = {
     { id = &quot;player&quot;, type = &quot;text&quot;, label = &quot;Player entity&quot;, isSetting = true },
   },
   draw = function(ctx)
-    local media = ctx.getData(&quot;home_assistant&quot;, ctx.inputs.player, nil)
+    local media = ctx.getData(&quot;home_assistant&quot;, ctx.inputs.player, nil, 10)
     ctx.paint.clear(&quot;#101010&quot;)
     if media and media.b64_artwork then
       ctx.paint.image({ base64 = media.b64_artwork }, 0, 0)
@@ -76168,9 +76168,12 @@ function store:set(key, value)
   persist(key, value)
 end
 function dispatch(name, ctx, id)
-  ctx.getData = function(provider, key, fallback)
+  ctx.getData = function(provider, key, fallback, cacheSeconds)
+    if cacheSeconds == nil then cacheSeconds = 5 end
+    assert(type(cacheSeconds) == "number" and cacheSeconds > 0 and cacheSeconds < math.huge,
+      "cacheSeconds must be a positive finite number")
     if type(provider) == "string" and type(key) == "string" and key ~= "" and get_data then
-      local value = get_data(provider, key)
+      local value = get_data(provider, key, cacheSeconds)
       if value ~= nil then return value end
     end
     return fallback
