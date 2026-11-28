@@ -102,7 +102,51 @@ function hint(editor) {
   return list.length ? {list,from:{line:pos.line,ch:start},to:{line:pos.line,ch:pos.ch+suffix.length}} : null;
 }
 
+function setupHover(editor) {
+  const wrapper = editor.getWrapperElement();
+  const tip = document.createElement('div');
+  tip.className = 'lua-hover';
+  tip.setAttribute('role','tooltip');
+  let timer;
+  function hide() {
+    clearTimeout(timer);
+    tip.remove();
+  }
+  wrapper.addEventListener('mousemove', event => {
+    hide();
+    if (event.buttons || !event.target.closest('.CodeMirror-line') || editor.state.completionActive) return;
+    const {clientX:x,clientY:y} = event;
+    timer = setTimeout(() => {
+      const {line,ch} = editor.coordsChar({left:x,top:y},'window');
+      const source = editor.getLine(line);
+      // coordsChar returns the nearest caret. Check the glyph on either side.
+      for (const index of [ch,ch-1]) {
+        if (index < 0 || index >= source.length || !/\w/.test(source[index])) continue;
+        const box = editor.charCoords({line,ch:index},'window');
+        if (x < box.left || x >= box.right || y < box.top || y >= box.bottom) continue;
+        if (/string|comment/.test(editor.getTokenTypeAt({line,ch:index+1}) ?? '')) return;
+        const start = index - source.slice(0,index).match(/\w*$/)[0].length;
+        const name = source.slice(start).match(/^\w+/)[0];
+        const group = candidates(codeBefore(editor,line,start));
+        if (!Object.hasOwn(group,name)) return;
+        const title = document.createElement('strong');
+        title.textContent = name;
+        tip.replaceChildren(title,document.createTextNode(group[name]));
+        document.body.append(tip);
+        tip.style.left = Math.max(4,Math.min(x,innerWidth-tip.offsetWidth-4)) + 'px';
+        tip.style.top = (box.bottom+6+tip.offsetHeight <= innerHeight ? box.bottom+6 : Math.max(4,box.top-tip.offsetHeight-6)) + 'px';
+        return;
+      }
+    },250);
+  });
+  wrapper.addEventListener('mouseleave',hide);
+  wrapper.addEventListener('mousedown',hide);
+  window.addEventListener('scroll',hide,true);
+  window.addEventListener('blur',hide);
+  editor.on('change',hide);
+}
 export function setupEditorAssist(editor,workerURL) {
+  setupHover(editor);
   const complete = () => editor.showHint({hint,completeSingle:false});
   editor.addKeyMap({'Ctrl-Space':complete});
   editor.on('inputRead',(_,change)=>{

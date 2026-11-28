@@ -4,7 +4,7 @@ Open [dist/index.html](dist/index.html) in a modern browser. The editor, Lua run
 
 For `meta.displays = N`, Preview shows N screens in argument order (top to bottom, up to 16). The size controls apply to all screens.
 
-The editor checks Lua syntax while you type and highlights the first error. API completions show field descriptions and function signatures. Press Ctrl+Space to open suggestions at the cursor, then use the arrow keys and Enter to select one.
+The editor checks Lua syntax while you type and highlights the first error. Hover over an API field or method to read its description or signature. The same hints appear in completions. Press Ctrl+Space to open suggestions at the cursor, then use the arrow keys and Enter to select one.
 
 The screen starts at 64 × 64 pixels. Set its width and height independently, from 1 to 1024 pixels. Declared controls appear below the display. The editor uses one local preview instance and keeps its draft, settings, and store in browser storage when available.
 

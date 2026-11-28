@@ -68,3 +68,6 @@ input::file-selector-button{font-family:inherit}
 .CodeMirror-hint{color:#eee;padding:3px 7px;white-space:normal}
 .CodeMirror-hint small{display:block;color:#ccc}
 li.CodeMirror-hint-active{background:#444}
+
+.lua-hover{position:fixed;z-index:12;pointer-events:none;width:max-content;max-width:min(32rem,calc(100vw - 8px));padding:5px 8px;border:1px solid #555;border-radius:3px;background:#222;color:#ddd;font:13px/1.45 ui-monospace,monospace}
+.lua-hover strong{display:block;color:#fff}
