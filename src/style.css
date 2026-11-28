@@ -58,6 +58,6 @@ input::file-selector-button{font-family:inherit}
 #export{--success:#84d79c;--success-foreground:#15251a}
 #open-face{--warning:#f4d56b;--warning-foreground:#2b230d}
 
-.footer a{color:inherit;text-underline-offset:2px}
+.footer a{display:inline-flex;align-items:center;gap:5px;color:inherit;text-underline-offset:2px}
 .footer a:hover,.footer a:focus-visible{color:white}
 #status:empty{display:none}
