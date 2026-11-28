@@ -1,6 +1,6 @@
 import { readClockface } from './import.js';
 import { downloadFace } from './export.js';
-import { openAssets, restoreAssets, saveAssets, replaceAssets, deleteAsset, bindAssetDrop } from './assets.js';
+import { openAssets, restoreAssets, saveAssets, replaceAssets, deleteAsset, makeFileDraggable, bindAssetDrop } from './assets.js';
 import CodeMirror from 'codemirror';
 import 'codemirror/mode/lua/lua.js';
 import example from './example.lua';
@@ -83,6 +83,7 @@ function renderFiles() {
     }
     const filename = document.createElement('span');
     filename.textContent = name;
+    makeFileDraggable(filename,name);
     row.append(filename);
     return row;
   });

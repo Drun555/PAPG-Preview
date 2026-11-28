@@ -71,16 +71,42 @@ function luaPath(name) {
     .replace(/[\x00-\x1f\x7f]/g, c => '\\' + String(c.charCodeAt(0)).padStart(3,'0')) + '"';
 }
 
+const referenceType = 'application/x-papg-file-reference';
+
+export function makeFileDraggable(element,name) {
+  element.draggable = true;
+  element.addEventListener('dragstart', event => {
+    event.dataTransfer.effectAllowed = 'copy';
+    event.dataTransfer.setData(referenceType,name);
+  });
+}
+
 export function bindAssetDrop(editor, filesSection, files, ready, importFiles, reportError) {
   const wrapper = editor.getWrapperElement();
   let pending = Promise.resolve();
+  function insertReferences(names,at) {
+    const refs = names.map(luaPath).join(', ');
+    editor.replaceRange(refs,at,at,'+drop');
+    editor.setCursor(editor.posFromIndex(editor.indexFromPos(at)+refs.length));
+    editor.focus();
+  }
   function dragOver(event) {
-    if (!event.dataTransfer.types.includes('Files')) return;
+    const types = event.dataTransfer.types;
+    if (!types.includes('Files') && !(event.currentTarget === wrapper && types.includes(referenceType))) return;
     event.preventDefault();
     event.stopPropagation();
     event.dataTransfer.dropEffect = 'copy';
   }
   function drop(event) {
+    if (event.currentTarget === wrapper && event.dataTransfer.types.includes(referenceType)) {
+      event.preventDefault();
+      event.stopPropagation();
+      const name = event.dataTransfer.getData(referenceType);
+      if (name === 'clockface.lua' || files.has(name)) {
+        insertReferences([name],editor.getCursor());
+      }
+      return;
+    }
     const dropped = Array.from(event.dataTransfer.files);
     if (!dropped.length) return;
     event.preventDefault();
@@ -94,12 +120,7 @@ export function bindAssetDrop(editor, filesSection, files, ready, importFiles, r
       const entries = dropped.map(file => [uniqueName(file.name,used),file]);
       await importFiles(entries);
       const at = mark?.find();
-      if (at) {
-        const refs = entries.map(([name]) => luaPath(name)).join(', ');
-        editor.replaceRange(refs,at,at,'+drop');
-        editor.setCursor(editor.posFromIndex(editor.indexFromPos(at)+refs.length));
-        editor.focus();
-      }
+      if (at) insertReferences(entries.map(([name]) => name),at);
     }).catch(error => reportError(error.message)).finally(() => mark?.clear());
   }
   for (const target of [wrapper, filesSection]) {

@@ -6,7 +6,7 @@ For `meta.displays = N`, Preview shows N screens in argument order (top to botto
 
 The screen starts at 64 × 64 pixels. Set its width and height independently, from 1 to 1024 pixels. Declared controls appear below the display. The editor uses one local preview instance and keeps its draft, settings, and store in browser storage when available.
 
-Drop assets onto **Files** to add them while keeping the script and cursor unchanged. Dropping assets onto the Lua editor also inserts a quoted Lua path such as `"./moon.png"` at the drop position. Use it with `ctx.paint.image("./moon.png", 0, 0)` and run the script. Assets are kept in this browser’s IndexedDB alongside the local editor draft.
+Drop assets onto **Files** to add them while keeping the script and cursor unchanged. Dropping assets onto the Lua editor also inserts a quoted Lua path such as `"./moon.png"` at the drop position. Drag an existing filename from **Files** into the editor to insert its relative path at the current text cursor. Use it with `ctx.paint.image("./moon.png", 0, 0)` and run the script. Assets are kept in this browser’s IndexedDB alongside the local editor draft.
 
 Click **make a preview image** to save the displayed pixels at native resolution as `preview.png`. Multiple displays are stacked vertically. Taking another snapshot replaces the previous one.
 

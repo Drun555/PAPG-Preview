@@ -45,7 +45,7 @@ output{color:var(--accent);font-size:.9rem}.stage{height:clamp(200px,34vh,340px)
 }
 #capture:hover,#capture:focus-visible{color:white;border-color:#aaa}
 
-#files li span{grid-column:2}
+#files li span{grid-column:2;cursor:grab}
 #files li button{font:inherit;line-height:20px;color:var(--muted);background:none;border:0;padding:0;cursor:pointer}
 #files li button:hover{color:white}
 #capture svg{display:none;vertical-align:middle}
