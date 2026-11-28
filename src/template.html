@@ -1,11 +1,23 @@
 <!doctype html>
 <html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAPG · Clockface Preview</title><!-- styles --></head>
 <body>
-<div id="preview-app"></div><template id="docs"><article class="documentation"><!-- documentation --></article></template>
+<div id="preview-app"></div><!-- documentation -->
 <script>
 if (new URLSearchParams(location.search).get('view') === 'documentation') {
   document.title = 'PAPG · Documentation';
-  document.body.replaceChildren(document.getElementById('docs').content);
+  const page = new URLSearchParams(location.search).get('page') || 'LUA_CLOCKFACES.md';
+  const doc = document.getElementById('doc-' + encodeURIComponent(page)) || document.getElementById('doc-LUA_CLOCKFACES.md');
+  document.body.replaceChildren(doc.content);
+  for (const heading of document.querySelectorAll('.documentation :is(h1,h2,h3)')) {
+    heading.id = heading.textContent.toLowerCase().trim().replace(/\s+/g, '-');
+  }
+  for (const table of document.querySelectorAll('.documentation table')) {
+    const container = document.createElement('div');
+    container.className = 'doc-table';
+    table.replaceWith(container);
+    container.append(table);
+  }
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
 } else {
   <!-- app -->
 }

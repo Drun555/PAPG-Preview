@@ -26,3 +26,7 @@
 .documentation table { width: 100%; border-collapse: collapse; font-size: .95em; }
 .documentation th, .documentation td { padding: .5em .75em; border: 1px solid #444; text-align: left; vertical-align: top; }
 .documentation th { background: #272727; }
+.documentation img { max-width: 100%; height: auto; }
+.doc-table { overflow-x: auto; }
+.doc-table table { min-width: 36rem; overflow-wrap: normal; }
+.doc-table :is(th, td):first-child { white-space: nowrap; width: 1%; }
