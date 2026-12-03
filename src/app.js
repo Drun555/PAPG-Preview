@@ -41,6 +41,12 @@ export function mountEditor(root, {saveInstalled} = {}) {
     mode:'lua', lineNumbers:true, indentUnit:2, tabSize:2, lineWrapping:true,
     screenReaderLabel:'Lua source code', extraKeys:{'Ctrl-Enter':run,'Cmd-Enter':run},
   });
+  editor.on('keydown', (cm, event) => {
+    if (!event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.defaultPrevented) return;
+    if (event.code !== 'KeyZ' && event.key?.toLowerCase() !== 'z') return;
+    event.preventDefault();
+    cm.execCommand(event.shiftKey ? 'redo' : 'undo');
+  });
   // Earlier Orbit drafts may still contain the sample digital clock.
   if (!saveInstalled && !state.orbitTimeRemoved && typeof state.source === 'string' &&
       state.source.includes('meta = { title = "Orbit" }')) {
@@ -51,6 +57,7 @@ export function mountEditor(root, {saveInstalled} = {}) {
     save();
   }
   editor.setValue(saveInstalled ? example : state.source ?? example);
+  editor.clearHistory();
   let saveTimer;
   editor.on('change', () => {
     clearTimeout(saveTimer);
