@@ -24,7 +24,12 @@ const fields = {
     width:'Logical canvas width in pixels.',height:'Logical canvas height in pixels.',
     paint:'Pixel drawing commands.',time:'Local calendar date, time and Unix timestamp for this frame.',store:'Persistent instance data.',
     inputs:'Current control values by ID.',elapsed_ms:'Milliseconds since initialization.',
-    frame_count:'Number of completed frames.',getData:'getData(provider, key, fallback, cacheSeconds)',
+    frame_count:'Number of completed frames.',getData:'getData("home_assistant", entityId, fallback, cacheSeconds)',
+    http:'Background HTTP requests.',
+  },
+  http: {
+    request:'request({url, method, headers, body}) — send once and read with handle:result().',
+    poll:'poll({url, method, headers, body}, cacheSeconds) — read a cached GET or HEAD response.',
   },
   ctxMethods: {request_draw:'request_draw(delay_ms) — schedule one frame.'},
   store: {get:'get(key, fallback) — read a saved value.',set:'set(key, value) — save a value or delete with nil.'},
@@ -60,7 +65,7 @@ function candidates(code) {
     }
     path = aliases.get(path) ?? path;
     if (/^ctx\d*$/.test(path)) return member[2]===':' ? fields.ctxMethods : fields.ctx;
-    const group = /^ctx\d*\.(paint|time|store)$/.exec(path)?.[1];
+    const group = /^ctx\d*\.(paint|time|store|http)$/.exec(path)?.[1];
     if (group && member[2]===(group==='store'?':':'.')) return fields[group];
     return {};
   }
