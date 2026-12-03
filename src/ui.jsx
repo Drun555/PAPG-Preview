@@ -45,7 +45,7 @@ export function mountPreview(host, onExport, onCapture, onOpen, onSave, document
         <ScreenSize />
         <section className="inputs"><h3>Inputs</h3><div id="controls" /></section>
         <section id="files-section" className="inputs"><h3>Files</h3>
-          <ul id="files" aria-label="Files"><li>clockface.lua</li></ul>
+          <ul id="files" aria-label="Files" />
         </section>
         <pre id="error" role="alert" hidden />
       </div>

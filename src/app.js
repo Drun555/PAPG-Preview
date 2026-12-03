@@ -101,6 +101,7 @@ export function mountEditor(root, {saveInstalled, documentation} = {}) {
     });
     $('files').replaceChildren(...rows);
   }
+  renderFiles();
   let assetDB;
   const assetReady = (async () => {
     try {
