@@ -1,9 +1,21 @@
 import { BookOpen, Check, FileOutput, FolderOpen, Save } from 'lucide-react';
+import { useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/pixelact-ui/button';
 import { Input } from '@/components/ui/pixelact-ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/pixelact-ui/select';
+
+import { Documentation } from './documentation.jsx';
+
+function DocumentationLink({pages}) {
+  const dialog = useRef(null);
+  const icon = <BookOpen size={14} aria-hidden="true" />;
+  if (!pages) return <a href="?view=documentation" target="_blank" rel="noopener">{icon}Documentation</a>;
+  return <><button type="button" className="documentation-link" onClick={() => dialog.current.showModal()}>{icon}Documentation</button>
+    <Documentation dialog={dialog} pages={pages} />
+  </>;
+}
 
 function ScreenSize() {
   return <div className="dimensions"><h3>Canvas size</h3>
@@ -14,14 +26,14 @@ function ScreenSize() {
   </div>;
 }
 
-export function mountPreview(host, onExport, onCapture, onOpen, onSave) {
+export function mountPreview(host, onExport, onCapture, onOpen, onSave, documentation) {
   const root = createRoot(host);
   flushSync(() => root.render(<main>
     <section className="source" aria-label="Lua editor">
       {onSave && <div id="archive-name" hidden />}
       <div className="editor"><textarea id="code" aria-label="Lua source code" /></div>
       <div id="syntax-error" role="status" />
-      <div className="footer"><a href={onSave ? "https://drun555.github.io/PAPG-Preview/?view=documentation" : "?view=documentation"} target="_blank" rel="noopener"><BookOpen size={14} aria-hidden="true" />Documentation</a><span>Ctrl / ⌘ + Enter to run</span></div>
+      <div className="footer"><DocumentationLink pages={documentation} /><span>Ctrl / ⌘ + Enter to run</span></div>
     </section>
     <section className="preview" aria-label="Watch face preview">
       <div className="preview-content">

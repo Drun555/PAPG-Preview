@@ -9,8 +9,8 @@ import example from './example.lua';
 import { createElement } from 'react';
 import { FaceControls, mountPreview } from './ui.jsx';
 
-export function mountEditor(root, {saveInstalled} = {}) {
-  const controlsRoot = mountPreview(root, exportFace, capturePreview, openLocalFace, saveInstalled ? saveToHost : null);
+export function mountEditor(root, {saveInstalled, documentation} = {}) {
+  const controlsRoot = mountPreview(root, exportFace, capturePreview, openLocalFace, saveInstalled ? saveToHost : null, documentation);
   const $ = id => root.querySelector('#' + id);
   const canvas = root.querySelector('canvas');
   const screens = [canvas];

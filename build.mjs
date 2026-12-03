@@ -23,16 +23,38 @@ execFileSync('cargo', ['build','--locked','--release','--target','wasm32-unknown
 const wasm = await readFile(resolve(targetDir,'wasm32-unknown-unknown/release/papg_engine.wasm'));
 const worker = await bundle('src/worker.js', { WASM_BASE64: JSON.stringify(wasm.toString('base64')) });
 const workerDefinition = { WORKER_SOURCE: JSON.stringify(worker) };
+const pages = new Set(['LUA_CLOCKFACES.md']);
+const documentation = Object.create(null);
+const escapeHTML = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+for (const page of pages) {
+  const source = await readFile(resolve(page),'utf8');
+  const html = page.endsWith('.md') ? marked.parse(source, {
+    walkTokens(token) {
+      if (!['link','image'].includes(token.type) || /^(?:[a-z][a-z0-9+.-]*:|[/#?])/i.test(token.href)) return;
+      const [file, anchor] = token.href.split('#');
+      const target = join(dirname(page), file);
+      if (token.type === 'image') {
+        const bytes = readFileSync(resolve(target));
+        token.href = 'data:image/png;base64,' + bytes.toString('base64');
+      } else {
+        pages.add(target);
+        token.href = '?view=documentation&page=' + encodeURIComponent(target) + (anchor ? '#' + anchor : '');
+      }
+    },
+  }) : '<pre>' + escapeHTML(source) + '</pre>';
+  documentation[page] = html;
+}
 const hostedDir = process.argv[2];
 if (hostedDir) {
   await mkdir(hostedDir, {recursive: true});
   const styles = await readFile('src/style.css', 'utf8');
   const hints = await readFile('node_modules/codemirror/addon/hint/show-hint.css', 'utf8');
-  const editor = await bundle('src/app.js', workerDefinition, 'esm');
+  const docsCSS = await readFile('src/docs.css', 'utf8');
+  const editor = await bundle('src/hosted.js', { ...workerDefinition, DOC_PAGES: JSON.stringify(documentation) }, 'esm');
   await Promise.all([
     writeFile(join(hostedDir, 'editor.min.js'), editor.replace(/^[ \t]+$/gm, '')),
     writeFile(join(hostedDir, 'editor.css'), hints + '\n@scope (#papg-editor) {\n' +
-      styles.replaceAll(':root', ':scope').replace('body{margin:0}', '') + '\n}\n'),
+      styles.replaceAll(':root', ':scope').replace('body{margin:0}', '') + '\n' + docsCSS + '\n}\n'),
   ]);
   process.exit(0);
 }
@@ -53,31 +75,12 @@ const notices = await Promise.all([
   '../Fonts/spleen/LICENSE', '../Fonts/misc-fixed/COPYING',
   'src/vendor/pixelact/LICENSE.md', 'node_modules/@fontsource/press-start-2p/LICENSE',
 ].map(path => readFile(path, 'utf8')));
-const pages = new Set(['LUA_CLOCKFACES.md']);
-const templates = [];
-const escapeHTML = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-for (const page of pages) {
-  const source = await readFile(resolve('..',page),'utf8');
-  const html = page.endsWith('.md') ? marked.parse(source, {
-    walkTokens(token) {
-      if (!['link','image'].includes(token.type) || /^(?:[a-z][a-z0-9+.-]*:|[/#?])/i.test(token.href)) return;
-      const [file, anchor] = token.href.split('#');
-      const target = join(dirname(page), file);
-      if (token.type === 'image') {
-        const bytes = readFileSync(resolve('..',target));
-        token.href = 'data:image/png;base64,' + bytes.toString('base64');
-      } else {
-        pages.add(target);
-        token.href = '?view=documentation&page=' + encodeURIComponent(target) + (anchor ? '#' + anchor : '');
-      }
-    },
-  }) : '<pre>' + escapeHTML(source) + '</pre>';
-  templates.push('<template id="doc-' + encodeURIComponent(page) + '"><article class="documentation">' + html + '</article></template>');
-}
-const documentation = templates.join('\n');
+const templates = Object.entries(documentation).map(([page, html]) =>
+  '<template id="doc-' + encodeURIComponent(page) + '"><article class="documentation">' + html + '</article></template>'
+).join('\n');
 await mkdir('dist', { recursive: true });
 await writeFile('dist/index.html', template
   .replace('<!-- styles -->', () => '<style>' + styles.join('\n') + '</style>')
   .replace('</head>', () => '<!--\n' + notices.join('\n') + '\n-->\n</head>')
-  .replace('<!-- documentation -->', () => documentation)
+  .replace('<!-- documentation -->', () => templates)
   .replace('<!-- app -->', () => app.replace(/<\/script/gi, '<\\/script')));

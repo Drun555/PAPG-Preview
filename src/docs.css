@@ -30,3 +30,48 @@
 .doc-table { overflow-x: auto; }
 .doc-table table { min-width: 36rem; overflow-wrap: normal; }
 .doc-table :is(th, td):first-child { white-space: nowrap; width: 1%; }
+
+.documentation-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.documentation-link:hover, .documentation-link:focus-visible { color: white; }
+.preview-docs {
+  width: min(54rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #544d47;
+  background: #1d1d1d;
+  color: #e5e5e5;
+  font: 15px/1.5 system-ui, sans-serif;
+  overflow: hidden;
+}
+.preview-docs[open] { display: flex; flex-direction: column; }
+.preview-docs::backdrop { background: #000a; }
+.preview-docs-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #544d47;
+}
+.preview-docs-bar strong { margin-inline-end: auto; }
+.preview-docs-bar button {
+  padding: 4px 8px;
+  border: 1px solid #666;
+  background: #2e2e2e;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.preview-docs-body { min-height: 0; overflow-y: auto; }
+.preview-docs .documentation { padding: clamp(16px, 4vw, 36px); }
