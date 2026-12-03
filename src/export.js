@@ -1,13 +1,13 @@
-import { strToU8, Zip, ZipPassThrough } from 'fflate';
+import { strToU8, Zip, ZipDeflate, ZipPassThrough } from 'fflate';
 
-export async function downloadFace(source, assets, title) {
+export async function makeArchive(source, assets, compress = false) {
   const parts = [];
   const zip = new Zip((error, chunk) => {
     if (error) throw error;
     parts.push(chunk);
   });
   function add(name, data) {
-    const entry = new ZipPassThrough(name);
+    const entry = compress ? new ZipDeflate(name, {level: 3}) : new ZipPassThrough(name);
     zip.add(entry);
     entry.push(data, true);
   }
@@ -16,7 +16,11 @@ export async function downloadFace(source, assets, title) {
     add(name, new Uint8Array(await file.arrayBuffer()));
   }
   zip.end();
-  const url = URL.createObjectURL(new Blob(parts, {type:'application/zip'}));
+  return new Blob(parts, {type:'application/zip'});
+}
+
+export async function downloadFace(source, assets, title) {
+  const url = URL.createObjectURL(await makeArchive(source, assets));
   const link = document.createElement('a');
   const basename = title?.replace(/[<>:"/\\|?*\p{Cc}]/gu,'_').trim().replace(/[. ]+$/,'');
   link.download = (basename || 'clockface') + '.zip';

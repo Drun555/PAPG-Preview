@@ -145,7 +145,7 @@ function setupHover(editor) {
   window.addEventListener('blur',hide);
   editor.on('change',hide);
 }
-export function setupEditorAssist(editor,workerURL) {
+export function setupEditorAssist(editor,workerURL,message) {
   setupHover(editor);
   const complete = () => editor.showHint({hint,completeSingle:false});
   editor.addKeyMap({'Ctrl-Space':complete});
@@ -154,7 +154,6 @@ export function setupEditorAssist(editor,workerURL) {
   });
 
   const validator = new Worker(workerURL);
-  const message = document.getElementById('syntax-error');
   let version = 0, timer, markedLine;
   function schedule() {
     const revision = ++version;

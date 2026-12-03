@@ -5,9 +5,9 @@ import { marked } from 'marked';
 import { build } from 'esbuild';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
-const bundle = async (entry, define = {}) => {
+const bundle = async (entry, define = {}, format = 'iife') => {
   const result = await build({
-    entryPoints: [entry], bundle: true, minify: true, write: false,
+    entryPoints: [entry], format, bundle: true, minify: true, write: false,
     jsx: 'automatic', alias: { '@': resolve('src/vendor/pixelact') },
     loader: { '.lua': 'text', '.css': 'empty' },
     define: { 'process.env.NODE_ENV': '"production"', 'process.env.FENGARICONF': 'undefined', process: 'undefined', ...define },
@@ -22,7 +22,21 @@ execFileSync('cargo', ['build','--locked','--release','--target','wasm32-unknown
 });
 const wasm = await readFile(resolve(targetDir,'wasm32-unknown-unknown/release/papg_engine.wasm'));
 const worker = await bundle('src/worker.js', { WASM_BASE64: JSON.stringify(wasm.toString('base64')) });
-const app = await bundle('src/app.js', { WORKER_SOURCE: JSON.stringify(worker) });
+const workerDefinition = { WORKER_SOURCE: JSON.stringify(worker) };
+const hostedDir = process.argv[2];
+if (hostedDir) {
+  await mkdir(hostedDir, {recursive: true});
+  const styles = await readFile('src/style.css', 'utf8');
+  const hints = await readFile('node_modules/codemirror/addon/hint/show-hint.css', 'utf8');
+  const editor = await bundle('src/app.js', workerDefinition, 'esm');
+  await Promise.all([
+    writeFile(join(hostedDir, 'editor.min.js'), editor.replace(/^[ \t]+$/gm, '')),
+    writeFile(join(hostedDir, 'editor.css'), hints + '\n@scope (#papg-editor) {\n' +
+      styles.replaceAll(':root', ':scope').replace('body{margin:0}', '') + '\n}\n'),
+  ]);
+  process.exit(0);
+}
+const app = await bundle('src/standalone.js', workerDefinition);
 const styles = await Promise.all([
   'node_modules/codemirror/lib/codemirror.css', 'node_modules/codemirror/addon/hint/show-hint.css', 'src/style.css', 'src/docs.css',
 ].map(path => readFile(path, 'utf8')));

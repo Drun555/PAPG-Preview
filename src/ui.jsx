@@ -14,13 +14,14 @@ function ScreenSize() {
   </div>;
 }
 
-export function mountPreview(onExport, onCapture, onOpen) {
-  const root = createRoot(document.getElementById('preview-app'));
+export function mountPreview(host, onExport, onCapture, onOpen, onSave) {
+  const root = createRoot(host);
   flushSync(() => root.render(<main>
     <section className="source" aria-label="Lua editor">
+      {onSave && <div id="archive-name" hidden />}
       <div className="editor"><textarea id="code" aria-label="Lua source code" /></div>
       <div id="syntax-error" role="status" />
-      <div className="footer"><a href="?view=documentation" target="_blank" rel="noopener"><BookOpen size={14} aria-hidden="true" />Documentation</a><span>Ctrl / ⌘ + Enter to run</span></div>
+      <div className="footer"><a href={onSave ? "https://drun555.github.io/PAPG-Preview/?view=documentation" : "?view=documentation"} target="_blank" rel="noopener"><BookOpen size={14} aria-hidden="true" />Documentation</a><span>Ctrl / ⌘ + Enter to run</span></div>
     </section>
     <section className="preview" aria-label="Watch face preview">
       <div className="preview-content">
@@ -37,8 +38,9 @@ export function mountPreview(onExport, onCapture, onOpen) {
         <pre id="error" role="alert" hidden />
       </div>
       <div className="preview-actions">
+        {onSave && <Button hidden id="save-installed" variant="success" onClick={onSave}>Save to PAPG</Button>}
         <Button id="export" variant="success" onClick={onExport}><FileOutput aria-hidden="true" />Export</Button>
-        <Button id="open-face" variant="warning" onClick={() => document.getElementById('archive-file').click()}>
+        <Button id="open-face" variant="warning" onClick={() => host.querySelector('#archive-file').click()}>
           <FolderOpen aria-hidden="true" />Open existing clockface
         </Button>
         <input hidden id="archive-file" type="file" accept=".zip,application/zip" onChange={event => {
@@ -49,7 +51,7 @@ export function mountPreview(onExport, onCapture, onOpen) {
       </div>
     </section>
   </main>));
-  return createRoot(document.getElementById('controls'));
+  return createRoot(host.querySelector('#controls'));
 }
 
 export function FaceControls({face, onInput}) {
