@@ -697,8 +697,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
 <body>
-<div id="preview-app"></div><template id="doc-LUA_CLOCKFACES.md"><article class="documentation"><h1>PAPG</h1>
-<p>Clockface is a simple script written in Lua that returns an object with next fields:</p>
+<div id="preview-app"></div><template id="doc-LUA_CLOCKFACES.md"><article class="documentation"><h1>How to make a Clockface?</h1>
+<h2>Contents</h2>
+<ul>
+<li><a href="#clockface-fields">Clockface fields</a></li>
+<li><a href="#example">Example</a></li>
+<li><a href="#context">Context</a></li>
+<li><a href="#inputs">Inputs</a></li>
+<li><a href="#drawing-commands">Drawing commands</a><ul>
+<li><a href="#images">Images</a></li>
+</ul>
+</li>
+<li><a href="#bitmap-text">Bitmap text</a></li>
+<li><a href="#external-data">External data</a></li>
+<li><a href="#multiple-displays">Multiple displays</a></li>
+</ul>
+<h2>Clockface fields</h2>
+<p>A clockface is a Lua script that returns a table.</p>
 <table>
 <thead>
 <tr>
@@ -797,7 +812,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 <tr>
 <td><code>ctx.paint</code></td>
-<td>Pixel drawing commands. Coordinates start at the top left. Colors use <code>&quot;#RRGGBB&quot;</code>.</td>
+<td>Pixel drawing commands. See <a href="#drawing-commands">Drawing commands</a>.</td>
 </tr>
 <tr>
 <td><code>ctx.inputs</code></td>
@@ -857,22 +872,99 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p>Read text and select values as strings through <code>ctx.inputs[id]</code>. A file input holds an image resource handle after selection and <code>nil</code> beforehand. A button press passes its ID to <code>on_input</code> and has no stored value.</p>
 <p>Buttons can declare an optional keyboard shortcut with <code>key</code>. Use a printable character (letters match regardless of case), <code>Space</code>, <code>Enter</code>, <code>Escape</code>, an arrow key such as <code>ArrowLeft</code>, or <code>F1</code>–<code>F12</code>. </p>
 <h2>Drawing commands</h2>
-<pre><code class="language-lua">local paint = ctx.paint
-paint.clear(color)
-paint.pixel(x, y, color)
-paint.line(x1, y1, x2, y2, color)
-paint.rect(x, y, width, height, color)
-paint.fill_rect(x, y, width, height, color)
-paint.circle(cx, cy, radius, color)
-paint.fill_circle(cx, cy, radius, color)
-paint.image(resource, x, y)
+<p>Use <code>ctx.paint</code> inside <code>draw(ctx)</code>. Each frame starts black. Commands run in order, so draw the background first and any overlays last. Use a dot to call the methods, as in <code>ctx.paint.clear(&quot;#101014&quot;)</code>.</p>
+<p>Coordinates are whole pixels. The top-left pixel is <code>(0, 0)</code> and the bottom-right pixel is <code>(ctx.width - 1, ctx.height - 1)</code>. The engine clips drawing to the canvas. Colors are strings in <code>&quot;#RRGGBB&quot;</code> format.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it draws</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>clear(color)</code></td>
+<td>Fills the whole canvas.</td>
+</tr>
+<tr>
+<td><code>pixel(x, y, color)</code></td>
+<td>Sets one pixel.</td>
+</tr>
+<tr>
+<td><code>line(x1, y1, x2, y2, color)</code></td>
+<td>Draws a one-pixel-wide line including both endpoints.</td>
+</tr>
+<tr>
+<td><code>rect(x, y, width, height, color)</code></td>
+<td>Draws a one-pixel border inside the rectangle. Both dimensions must be positive.</td>
+</tr>
+<tr>
+<td><code>fill_rect(x, y, width, height, color)</code></td>
+<td>Fills the rectangle. With positive dimensions, the last pixel is at <code>(x + width - 1, y + height - 1)</code>. A negative dimension extends the fill left or up from the given edge.</td>
+</tr>
+<tr>
+<td><code>circle(cx, cy, radius, color)</code></td>
+<td>Draws the outline of a circle centered at <code>(cx, cy)</code>.</td>
+</tr>
+<tr>
+<td><code>fill_circle(cx, cy, radius, color)</code></td>
+<td>Fills a circle. For both circle methods, a radius of <code>0</code> draws a single pixel.</td>
+</tr>
+</tbody></table>
+<pre><code class="language-lua">-- Inside draw(ctx)
+local paint = ctx.paint
+local w = ctx.width
+local y = ctx.height - 6
+local filled = ctx.time.sec * (w - 2) // 59
+
+paint.clear(&quot;#101014&quot;)
+paint.rect(0, y, w, 6, &quot;#555568&quot;)
+paint.fill_rect(1, y + 1, filled, 4, &quot;#FFC04D&quot;)
 </code></pre>
-<p>Image resources can be file input handles or paths relative to the watch face script. For example, <code>ctx.paint.image(&quot;./moon.png&quot;, 0, 0)</code> draws the bundled image at its native pixel size.</p>
-<p><code>ctx.paint.image({ base64 = encoded }, x, y)</code> draws raw Base64-encoded image bytes at their native size. Use PNG or JPEG for portable artwork.</p>
-<p>Pass a positive pixel width and height to draw either kind of image into a rectangle. The image keeps its aspect ratio and is center-cropped to fill the rectangle.</p>
-<pre><code class="language-lua">ctx.paint.image({ base64 = encoded }, 0, 0, ctx.width, ctx.height)
+<h3>Images</h3>
+<p><code>ctx.paint.image(resource, x, y)</code> places an image at its native size, with its top-left corner at <code>(x, y)</code>.</p>
+<ul>
+<li>Use a relative path such as <code>&quot;./moon.png&quot;</code> for a bundled image.</li>
+<li>For a file input, use <code>ctx.inputs[id]</code> and check for <code>nil</code> before drawing.</li>
+<li>Pass <code>{ base64 = encoded }</code> to use raw Base64-encoded image bytes. PNG and JPEG work across hosts.</li>
+</ul>
+<p><code>ctx.paint.image(resource, x, y, width, height)</code> scales the image to fill a rectangle and crops it from the center if needed. Pass both dimensions as positive integers.</p>
+<pre><code class="language-lua">local photo = ctx.inputs.photo
+if photo then
+  ctx.paint.image(photo, 0, 0, ctx.width, ctx.height)
+end
 </code></pre>
 <h2>Bitmap text</h2>
+<p><code>ctx.paint.text(text, x, y, options)</code> draws text with a transparent background. The options table is optional.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>font</code></td>
+<td><code>&quot;fixed-5x7&quot;</code></td>
+<td>Selects a font from the list below.</td>
+</tr>
+<tr>
+<td><code>scale</code></td>
+<td><code>1</code></td>
+<td>Enlarges each pixel by a positive integer factor.</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td><code>&quot;#FFFFFF&quot;</code></td>
+<td>Sets the glyph color.</td>
+</tr>
+<tr>
+<td><code>anchor</code></td>
+<td><code>&quot;top-left&quot;</code></td>
+<td>Places the text block at <code>(x, y)</code>. Use <code>&quot;center&quot;</code> to subtract half the measured width and height, rounded down, from that point.</td>
+</tr>
+</tbody></table>
+<p><code>ctx.paint.measure_text(text, options)</code> returns width and height in pixels. Use the same <code>font</code> and <code>scale</code> for both calls. The width includes spaces and follows the longest line. Each line, even an empty one, adds one cell height. In Preview, you can also measure text outside <code>draw(ctx)</code>.</p>
 <pre><code class="language-lua">local style = { font = &quot;fixed-bold-6x13&quot;, color = &quot;#FFFFFF&quot;, anchor = &quot;center&quot; }
 local width, height = ctx.paint.measure_text(&quot;12:45&quot;, style) -- 30 × 13
 ctx.paint.text(&quot;12:45&quot;, ctx.width // 2, ctx.height // 2, style)
@@ -904,7 +996,6 @@ ctx.paint.text(&quot;12:45&quot;, ctx.width // 2, ctx.height // 2, style)
 </tbody></table>
 <p>The samples follow the table order from top to bottom. Each pixel is enlarged 3× to show the letter shapes.</p>
 <p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAClCAAAAAD91zIGAAAFIElEQVR4nO2bUW7jMBBDeZTc/265Q/8CVSONRjYd2gHfVz2VqScxwGKBBi/zE0AtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4II7e73f7c/uYLH43LHdt34obxR/yqHbfM+8+GsSRi3wiiCMX+UTQPecX2p15uLhCfvtxnkd179Z9fqC/D+ieXeRDQffsIh8K4igeb1hkvLj6PzaXFlk36Va2mz6uY8SRiyxufSsQRy6yuPWtQBx1Z5gdaXZlx24/PtbLSKKK77aT+sfxViCOXKSLzNYP17hIFoij9hixpFltx27QRbJAHLlIFzl4ZYiLpIPuuT1J84/g4L8fn0n3bmXXYf1XfCaW73bnjTlPAd2zi3SRLlIJ1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AJPIv9bbS1QCzwJF/kjPKzITjF+A2TG8EsjW18IidcUv55x4Cqjz5mc3be+A+LIRW4Z3gTEkYvcMrwJ6J6TQy6PMbzuOjF/NtndpZK8a3s30D27yIeC7tlFPhS0D/khuxvszn/sime737PImdsdQPvgIncNd894HWgfXOSu4e4ZrwNxNFNMDj+84t3TbhW5Fc4tspu8/n/Ea2flgzhykZWcz+TlIof5LvIYiKPhwfLTxvN0P1dUvl/kmZzZwSs5V4A4cpGVnNnBKzlXgDhykZWc2cErOVeAOBrq5i0mnZ2/7uGEUuQxw1xMBeLIReY5LnKBizwD4qhzWtbzDiRpCU8pcjh0kevM4cRFdiCOXGQlpxvevcgt9e6Wk4QhW0XSk3dzPpPX/4NXcq4AceQiKzmfyctFLvd1kXXQPrwLtCu7rPy+lgzzu5w7FBkvxEUuXo85LnIG2gcXWcl5QJHmuUAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1g/jH8U+wKuMrIHMJF/ggu8kdwkT+Ci/wRyEXGlPhdsorNcL4VVcmP35HrwpP1B/aNW7Dyz4Dh1EUm+7pIF3khiKN4xbuieZH1nDy/vcT8Qrn7Xpf/Gn1Wii8iyVoeILdZzl3kbAsX6SJHQflmS5v85zPE01aKPK/x5Q/KFhhmuchk31n+bNnh/C0wzHKRyb6z/Nmyw/lbIGYtE+Nvk5NcV2S0/dUiZ+dtQXxnqeIih/mzZYfzhxvNliG+s1RxkcP82bLD+cONZsuwlTj71VaRLaujjdm90MpFnN/3/NGW156E41hiPnSRLrKEi4wLsJVYVJwVeSxt+eJNipwt282ftZV/RFAx3lV0kS6yhIuMoGK86/ceUdylnh8fK/P8Orj7nswf/tZFush9Pxd53yKvkHOReX78VSKPYqKLPLDvyfz4KxfpIguPFYNiTpEzRX5z35P5w41my7BlPNvPRbpIFznNH240W4bhOy3D4bEiY9TuUZPMJP8pRUb/Lt9FukgXWdj3jkWahwK1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDh8Ac8IMA97LWAbQAAAABJRU5ErkJggg==" alt="12:45, MON, ПН and Ёж in fixed-5x7, fixed-bold-6x13 and spleen-8x16"></p>
-<p>Drawing defaults to white with a transparent background and a top-left anchor. With <code>anchor = &quot;center&quot;</code>, the engine subtracts half the measured width and height, rounded down, from the supplied coordinates.</p>
 <h2>External data</h2>
 <p><code>ctx.getData(provider, key, fallback, cacheSeconds)</code> returns the latest cached value. PAPG fetches updates in the background. The refresh interval defaults to 5 seconds. Standalone Preview returns the fallback.</p>
 <table>
@@ -929,8 +1020,8 @@ ctx.paint.text(&quot;12:45&quot;, ctx.width // 2, ctx.height // 2, style)
 <pre><code class="language-lua">local status = ctx.getData(&quot;url&quot;, &quot;https://example.org/status.txt&quot;, &quot;Loading&quot;, 30)
 </code></pre>
 <p>PAPG returns the fallback while loading or if the request fails. URL requests have a six-second timeout and a 2 MiB body limit.</p>
-<h2>(BETA) Multiple displays</h2>
-<p>PAPG supports devices with multiple screens (looking at you, Divoom Times Gate), and, as such, one clockface can acquire several displays. You can define number of displays in <code>meta</code>. For each display, PAPG will provide it&#39;s own <code>ctx</code> for you to draw on it. Each argument targets one display in host order.</p>
+<h2>Multiple displays</h2>
+<p>Multi-display support is in beta. Set <code>meta.displays</code> to the number of screens. PAPG passes one context per screen to <code>draw</code>, in host order.</p>
 <pre><code class="language-lua">return {
   meta = { displays = 2 },
   draw = function(ctx1, ctx2)
