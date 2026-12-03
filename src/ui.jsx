@@ -1,4 +1,4 @@
-import { BookOpen, Check, FileOutput, FolderOpen } from 'lucide-react';
+import { BookOpen, Check, FileOutput, FolderOpen, Save } from 'lucide-react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/pixelact-ui/button';
@@ -38,10 +38,10 @@ export function mountPreview(host, onExport, onCapture, onOpen, onSave) {
         <pre id="error" role="alert" hidden />
       </div>
       <div className="preview-actions">
-        {onSave && <Button hidden id="save-installed" variant="success" onClick={onSave}>Save to PAPG</Button>}
+        {onSave && <Button hidden id="save-installed" variant="success" onClick={onSave}><Save aria-hidden="true" />Save</Button>}
         <Button id="export" variant="success" onClick={onExport}><FileOutput aria-hidden="true" />Export</Button>
         <Button id="open-face" variant="warning" onClick={() => host.querySelector('#archive-file').click()}>
-          <FolderOpen aria-hidden="true" />Open existing clockface
+          <FolderOpen aria-hidden="true" />Open
         </Button>
         <input hidden id="archive-file" type="file" accept=".zip,application/zip" onChange={event => {
           const file = event.target.files[0];
