@@ -744,22 +744,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 <div id="preview-app"></div><template id="doc-LUA_CLOCKFACES.md"><article class="documentation"><h1>How to make a Clockface?</h1>
+<p>It&#39;s kinda easy. I tried to keep that page simple, so don&#39;t be afraid.</p>
 <h2>Contents</h2>
 <ul>
-<li><a href="#clockface-fields">Clockface fields</a></li>
-<li><a href="#example">Example</a></li>
+<li><a href="#clockface-fields">Code structure</a></li>
+<li><a href="#pretty-example">Example</a></li>
 <li><a href="#context">Context</a></li>
 <li><a href="#inputs">Inputs</a></li>
-<li><a href="#drawing-commands">Drawing commands</a><ul>
+<li><a href="#drawing-commands">Drawing commands</a></li>
 <li><a href="#images">Images</a></li>
-</ul>
-</li>
 <li><a href="#bitmap-text">Bitmap text</a></li>
-<li><a href="#external-data">External data</a></li>
+<li><a href="#home-assistant">Home Assistant</a></li>
+<li><a href="#http">HTTP</a></li>
 <li><a href="#multiple-displays">Multiple displays</a></li>
 </ul>
 <h2>Clockface fields</h2>
-<p>A clockface is a Lua script that returns a table.</p>
+<p>So, a clockface is a script to the left. It&#39;s sandboxed Lua script that should return an object:</p>
 <table>
 <thead>
 <tr>
@@ -800,7 +800,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <td>Run when the face is unloaded.</td>
 </tr>
 </tbody></table>
-<h2>Example</h2>
+<h2>Pretty example</h2>
 <p>A seconds marker moves across the screen. Pressing a button flips its color and remembers the choice.</p>
 <pre><code class="language-lua">return {
   meta = {
@@ -1042,7 +1042,7 @@ ctx.paint.text(&quot;12:45&quot;, ctx.width // 2, ctx.height // 2, style)
 </tbody></table>
 <p>The samples follow the table order from top to bottom. Each pixel is enlarged 3× to show the letter shapes.</p>
 <p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAClCAAAAAD91zIGAAAFIElEQVR4nO2bUW7jMBBDeZTc/265Q/8CVSONRjYd2gHfVz2VqScxwGKBBi/zE0AtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4II7e73f7c/uYLH43LHdt34obxR/yqHbfM+8+GsSRi3wiiCMX+UTQPecX2p15uLhCfvtxnkd179Z9fqC/D+ieXeRDQffsIh8K4igeb1hkvLj6PzaXFlk36Va2mz6uY8SRiyxufSsQRy6yuPWtQBx1Z5gdaXZlx24/PtbLSKKK77aT+sfxViCOXKSLzNYP17hIFoij9hixpFltx27QRbJAHLlIFzl4ZYiLpIPuuT1J84/g4L8fn0n3bmXXYf1XfCaW73bnjTlPAd2zi3SRLlIJ1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AKGA9QChgPUAoYD1AJPIv9bbS1QCzwJF/kjPKzITjF+A2TG8EsjW18IidcUv55x4Cqjz5mc3be+A+LIRW4Z3gTEkYvcMrwJ6J6TQy6PMbzuOjF/NtndpZK8a3s30D27yIeC7tlFPhS0D/khuxvszn/sime737PImdsdQPvgIncNd894HWgfXOSu4e4ZrwNxNFNMDj+84t3TbhW5Fc4tspu8/n/Ea2flgzhykZWcz+TlIof5LvIYiKPhwfLTxvN0P1dUvl/kmZzZwSs5V4A4cpGVnNnBKzlXgDhykZWc2cErOVeAOBrq5i0mnZ2/7uGEUuQxw1xMBeLIReY5LnKBizwD4qhzWtbzDiRpCU8pcjh0kevM4cRFdiCOXGQlpxvevcgt9e6Wk4QhW0XSk3dzPpPX/4NXcq4AceQiKzmfyctFLvd1kXXQPrwLtCu7rPy+lgzzu5w7FBkvxEUuXo85LnIG2gcXWcl5QJHmuUAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1g/jH8U+wKuMrIHMJF/ggu8kdwkT+Ci/wRyEXGlPhdsorNcL4VVcmP35HrwpP1B/aNW7Dyz4Dh1EUm+7pIF3khiKN4xbuieZH1nDy/vcT8Qrn7Xpf/Gn1Wii8iyVoeILdZzl3kbAsX6SJHQflmS5v85zPE01aKPK/x5Q/KFhhmuchk31n+bNnh/C0wzHKRyb6z/Nmyw/lbIGYtE+Nvk5NcV2S0/dUiZ+dtQXxnqeIih/mzZYfzhxvNliG+s1RxkcP82bLD+cONZsuwlTj71VaRLaujjdm90MpFnN/3/NGW156E41hiPnSRLrKEi4wLsJVYVJwVeSxt+eJNipwt282ftZV/RFAx3lV0kS6yhIuMoGK86/ceUdylnh8fK/P8Orj7nswf/tZFush9Pxd53yKvkHOReX78VSKPYqKLPLDvyfz4KxfpIguPFYNiTpEzRX5z35P5w41my7BlPNvPRbpIFznNH240W4bhOy3D4bEiY9TuUZPMJP8pRUb/Lt9FukgXWdj3jkWahwK1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDhALWA4QC1gOEAtYDh8Ac8IMA97LWAbQAAAABJRU5ErkJggg==" alt="12:45, MON, ПН and Ёж in fixed-5x7, fixed-bold-6x13 and spleen-8x16"></p>
-<h2>External data</h2>
+<h2>Home Assistant</h2>
 <p><code>ctx.getData(&quot;home_assistant&quot;, entityId, fallback, cacheSeconds)</code> reads a <a href="?view=documentation&amp;page=HOME_ASSISTANT.md">Home Assistant entity</a>. The refresh interval defaults to five seconds. Preview, pending reads and failed reads return the fallback.</p>
 <h3>HTTP</h3>
 <p>Use <code>ctx.http.request(options)</code> to send one request from a callback such as <code>on_input</code>. It returns a handle immediately. Read <code>handle:result()</code> in <code>draw</code>. It returns <code>nil</code> while the request is pending and the same result table on subsequent reads. PAPG schedules a draw when the request completes.</p>
@@ -1071,15 +1071,29 @@ return {
 }
 </code></pre>
 <p>For a periodically refreshed GET or HEAD, call <code>ctx.http.poll(options, cacheSeconds)</code> in <code>draw</code>. It returns the latest result or <code>nil</code> during the initial fetch. The default interval is five seconds. Identical requests share a refresh worker, and changes schedule a draw.</p>
-<pre><code class="language-lua">local response = ctx.http.poll({url = &quot;https://example.org/status.txt&quot;}, 30)
-local status = &quot;Loading&quot;
+<pre><code class="language-lua">local response = ctx.http.poll({
+  url = &quot;https://example.org/weather&quot;,
+  headers = { Accept = &quot;application/json&quot; },
+}, 600)
+
+local text = &quot;...&quot;
 if response then
-  status = response.error or (response.status == 200 and response.body or tostring(response.status))
+  if response.error then
+    text = &quot;Offline&quot;
+  elseif response.status ~= 200 then
+    text = &quot;HTTP &quot; .. response.status
+  else
+    local ok, data = pcall(json.decode, response.body)
+    if ok and type(data) == &quot;table&quot; and type(data.temperature) == &quot;number&quot; then
+      text = string.format(&quot;%.1f C&quot;, data.temperature)
+    else
+      text = &quot;Bad data&quot;
+    end
+  end
 end
-ctx.paint.text(status, 0, 0)
+ctx.paint.text(text, 0, 0)
 </code></pre>
-<p>Both calls take an absolute HTTP or HTTPS <code>url</code>, an optional <code>method</code> (default <code>&quot;GET&quot;</code>), a <code>headers</code> table mapping names to strings, and an optional Lua string <code>body</code>. Set <code>Content-Type</code> to match the body you send.</p>
-<p>A completed HTTP exchange returns numeric <code>status</code>, raw string <code>body</code> and <code>headers</code>. Header names are lowercase and each maps to an array of values, for example <code>response.headers[&quot;content-type&quot;][1]</code>. Redirects and HTTP error statuses are returned to the script. Transport failures, the six-second timeout and responses over 2 MiB return a table with an <code>error</code> string. Browser Preview, thumbnail rendering and archive validation return an offline error.</p>
+<p>A completed HTTP exchange returns numeric <code>status</code>, raw string <code>body</code> and <code>headers</code>.</p>
 <h2>Multiple displays</h2>
 <p>Multi-display support is in beta. Set <code>meta.displays</code> to the number of screens. PAPG passes one context per screen to <code>draw</code>, in host order.</p>
 <pre><code class="language-lua">return {

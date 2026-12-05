@@ -1,20 +1,23 @@
 # How to make a Clockface?
 
+It's kinda easy. I tried to keep that page simple, so don't be afraid.
+
 ## Contents
 
-- [Clockface fields](#clockface-fields)
-- [Example](#example)
+- [Code structure](#clockface-fields)
+- [Example](#pretty-example)
 - [Context](#context)
 - [Inputs](#inputs)
 - [Drawing commands](#drawing-commands)
-  - [Images](#images)
+- [Images](#images)
 - [Bitmap text](#bitmap-text)
-- [External data](#external-data)
+- [Home Assistant](#home-assistant)
+- [HTTP](#http)
 - [Multiple displays](#multiple-displays)
 
 ## Clockface fields
 
-A clockface is a Lua script that returns a table.
+So, a clockface is a script to the left. It's sandboxed Lua script that should return an object:
 
 | Field | Purpose |
 | --- | --- |
@@ -27,7 +30,7 @@ A clockface is a Lua script that returns a table.
 | `on_input(ctx, id)` | Handle a changed value or button press before the next draw. |
 | `destroy(ctx)` | Run when the face is unloaded. |
 
-## Example
+## Pretty example
 
 A seconds marker moves across the screen. Pressing a button flips its color and remembers the choice.
 
@@ -165,7 +168,7 @@ The samples follow the table order from top to bottom. Each pixel is enlarged 3�
 
 ![12:45, MON, ПН and Ёж in fixed-5x7, fixed-bold-6x13 and spleen-8x16](Fonts/specimen.png)
 
-## External data
+## Home Assistant
 
 `ctx.getData("home_assistant", entityId, fallback, cacheSeconds)` reads a [Home Assistant entity](HOME_ASSISTANT.md). The refresh interval defaults to five seconds. Preview, pending reads and failed reads return the fallback.
 
@@ -202,17 +205,30 @@ return {
 For a periodically refreshed GET or HEAD, call `ctx.http.poll(options, cacheSeconds)` in `draw`. It returns the latest result or `nil` during the initial fetch. The default interval is five seconds. Identical requests share a refresh worker, and changes schedule a draw.
 
 ```lua
-local response = ctx.http.poll({url = "https://example.org/status.txt"}, 30)
-local status = "Loading"
+local response = ctx.http.poll({
+  url = "https://example.org/weather",
+  headers = { Accept = "application/json" },
+}, 600)
+
+local text = "..."
 if response then
-  status = response.error or (response.status == 200 and response.body or tostring(response.status))
+  if response.error then
+    text = "Offline"
+  elseif response.status ~= 200 then
+    text = "HTTP " .. response.status
+  else
+    local ok, data = pcall(json.decode, response.body)
+    if ok and type(data) == "table" and type(data.temperature) == "number" then
+      text = string.format("%.1f C", data.temperature)
+    else
+      text = "Bad data"
+    end
+  end
 end
-ctx.paint.text(status, 0, 0)
+ctx.paint.text(text, 0, 0)
 ```
 
-Both calls take an absolute HTTP or HTTPS `url`, an optional `method` (default `"GET"`), a `headers` table mapping names to strings, and an optional Lua string `body`. Set `Content-Type` to match the body you send.
-
-A completed HTTP exchange returns numeric `status`, raw string `body` and `headers`. Header names are lowercase and each maps to an array of values, for example `response.headers["content-type"][1]`. Redirects and HTTP error statuses are returned to the script. Transport failures, the six-second timeout and responses over 2 MiB return a table with an `error` string. Browser Preview, thumbnail rendering and archive validation return an offline error.
+A completed HTTP exchange returns numeric `status`, raw string `body` and `headers`.
 
 ## Multiple displays
 
